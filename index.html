@@ -250,10 +250,27 @@ body { background: linear-gradient(#09101be8,#09101bf8 36rem),var(--hero-art) ce
  .scope-switch { width:100%; }
  .scope-switch button { flex:1; }
 }
+
+.hero .hero-kicker { display:flex; align-items:center; gap:.55rem; margin:0 0 .55rem; color:var(--accent); font-size:.875rem; font-weight:750; }
+.rack-mark { display:inline-block; width:1.6rem; height:.85rem; background:currentColor; clip-path:polygon(0 22%,10% 22%,10% 0,29% 0,29% 42%,71% 42%,71% 0,90% 0,90% 22%,100% 22%,100% 78%,90% 78%,90% 100%,71% 100%,71% 58%,29% 58%,29% 100%,10% 100%,10% 78%,0 78%); }
+.hero .hero-line { color:#eff8fa; font-size:clamp(1rem,1.55vw,1.25rem); font-weight:620; }
+#snapshot-date { font-size:.875rem; }
+.load-block { min-width:0; margin:.25rem 0 .3rem; }
+.plate-strip { display:flex; align-items:center; gap:.25rem; margin-bottom:.25rem; }
+.plate { width:.58rem; height:.76rem; border:1px solid #52677e; border-radius:.21rem; background:#172333; }
+.plate-on { border-color:#e0a778; background:linear-gradient(145deg,#dea779,#924f34); }
+.load-copy { font-size:.8125rem; color:#c2cddd; overflow-wrap:break-word; }
+.guide-intro { margin-bottom:.65rem; font-size:.875rem; }
+.build-type { margin-top:.32rem; font-size:.875rem; color:var(--accent); }
+.guide-usage { display:flex; align-items:center; flex-wrap:wrap; gap:.15rem .55rem; margin-top:.18rem; }
+.guide-usage .guide-count { margin:0; }
+.guide-meter { display:block; width:3.5rem; height:.26rem; border-radius:1rem; overflow:hidden; background:var(--line); }
+.guide-meter span { display:block; height:100%; background:var(--accent); }
+@media(max-width:40rem){ .hero{padding-top:1.45rem;padding-bottom:1.45rem;} .hero .hero-line{max-width:25ch;} }
 </style><main>
 <nav class="topbar" aria-label="페이지 탐색"><a class="brand" href="#"><span class="brand-mark" aria-hidden="true">✦</span> 증바람 헬스</a><div class="toplinks"><a href="#summary">계정 요약</a><a href="#explore">조합 탐색</a><a id="open-find" href="#find">계정 찾기</a></div></nav>
-<header class="hero"><h1>증바람 헬스</h1><p id="snapshot-date">한국 서버 · 2026년 12월 6일 조회</p><div class="hero-facts"><span><b id="hero-accounts"></b>계정</span><span><b id="hero-games"></b>경기 기록</span><span><b id="hero-sample"></b>계정별 최근 경기</span></div><form id="global-champion-form" class="hero-search"><div class="champion-combobox"><input id="global-champion" type="search" role="combobox" aria-autocomplete="list" aria-controls="global-champion-list" aria-expanded="false" autocomplete="off" placeholder="챔피언 검색 · 예: 벨코즈" aria-label="전체 챔피언 검색" required><ul id="global-champion-list" class="champion-menu" role="listbox" aria-label="전체 챔피언 후보" hidden></ul></div><button type="submit" class="primary">공략 보기</button><p id="global-champion-status" role="status"></p></form></header>
-<section id="summary"><div class="section-title gym-board"><div><h2>유저별 승률과 무게</h2><p>승률 100% 깃털 · 승률 0% 1000톤 원판</p></div><button id="refresh-all" class="primary" type="button">모든 계정 전적 갱신</button></div><p id="refresh-status" role="status"></p><div class="sort-switch" role="group" aria-label="유저 승률 정렬"><button id="user-win-high" type="button" aria-pressed="true">승률 높은 순</button><button id="user-win-low" type="button" aria-pressed="false">승률 낮은 순</button></div><div id="overview"></div></section>
+<header class="hero"><p class="hero-kicker"><span class="rack-mark" aria-hidden="true"></span> 아수라장 훈련 기록</p><h1>증바람 헬스</h1><p class="hero-line">승률이 내려갈수록 원판이 무거워집니다.</p><p id="snapshot-date">한국 서버 · 2026년 12월 6일 조회</p><div class="hero-facts"><span><b id="hero-accounts"></b>계정</span><span><b id="hero-games"></b>경기 기록</span><span><b id="hero-sample"></b>계정별 최근 경기</span></div><form id="global-champion-form" class="hero-search"><div class="champion-combobox"><input id="global-champion" type="search" role="combobox" aria-autocomplete="list" aria-controls="global-champion-list" aria-expanded="false" autocomplete="off" placeholder="챔피언 검색 · 예: 벨코즈" aria-label="전체 챔피언 검색" required><ul id="global-champion-list" class="champion-menu" role="listbox" aria-label="전체 챔피언 후보" hidden></ul></div><button type="submit" class="primary">공략 보기</button><p id="global-champion-status" role="status"></p></form></header>
+<section id="summary"><div class="section-title gym-board"><div><h2>유저별 승률과 무게</h2><p>오늘 드는 무게 · 깃털부터 1000톤 원판까지</p></div><button id="refresh-all" class="primary" type="button">모든 계정 전적 갱신</button></div><p id="refresh-status" role="status"></p><div class="sort-switch" role="group" aria-label="유저 승률 정렬"><button id="user-win-high" type="button" aria-pressed="true">승률 높은 순</button><button id="user-win-low" type="button" aria-pressed="false">승률 낮은 순</button></div><div id="overview"></div></section>
 <details id="find"><summary>다른 Riot ID 찾기</summary>
 <form id="accounts">
 
@@ -642,7 +659,7 @@ function renderGuide(records,search){
     return;
   }
   const wins=records.filter(game=>game.win).length;
-  note.textContent=records.length+'경기 · '+wins+'승 '+(records.length-wins)+'패. 실제 선택 빈도이며, '+(records.length<10?'표본이 10경기 미만입니다.':'아이템은 경기 종료 시 장착 기준입니다.');
+  note.textContent='내 전적 · '+records.length+'경기 · '+wins+'승 '+(records.length-wins)+'패. 같은 경기에서 고른 조합을 사용 횟수순으로 표시합니다.'+(records.length<10?' 표본이 10경기 미만입니다.':'');
   for(const [title,mode,limit,size] of [
     ['자주 고른 증강','augment',4,2],
     ['자주 장착한 아이템','item',4,2],
@@ -678,7 +695,15 @@ function renderGuide(records,search){
         }
         value.append(chip);
       }
-      li.append(value,element('span',entry.count+' / '+records.length+'경기 · '+Math.round(100*entry.count/records.length)+'%','guide-count'));
+      const share=100*entry.count/records.length;
+      const usage=element('div','','guide-usage');
+      const meter=element('span','','guide-meter');
+      const fill=element('span');
+      fill.style.width=share+'%';
+      meter.append(fill);
+      meter.setAttribute('aria-hidden','true');
+      usage.append(element('span',entry.count+' / '+records.length+'경기 · '+Math.round(share)+'%','guide-count'),meter);
+      li.append(value,usage);
       list.append(li);
     }
     if(entries.length)card.append(list);
@@ -803,6 +828,7 @@ function renderLicensedGuide(name){
   const builds=byChampionCombos.get(name)||[];
   const card=element('article','','guide-card guide-card--wide');
   card.append(element('h4',name+' · 공개 공략 '+builds.length+'개'));
+  if(builds.length)card.append(element('p','아래 조합은 공개 제보 사례입니다. 증강을 눌러 등급과 효과를 확인하세요.','guide-intro'));
   if(!builds.length){
     card.append(element('p','공개 데이터에 이 챔피언의 조합이 없습니다. 아래에서 역할별 운명의 무기 선택 기준을 볼 수 있습니다.'));
   }else{
@@ -824,7 +850,7 @@ function licensedCard([name,augments,types,url],records=[]){
   const chips=element('div','','combo-parts');
   for(const augment of augments)chips.append(augmentChip(augment));
   const labels=types.map(type=>comboTypes[type]).filter(Boolean);
-  card.append(heading,chips,element('p',labels.join(' · ')||'26.23 조합 사례'));
+  card.append(heading,chips,element('p',labels.join(' · ')||'26.23 조합 사례','build-type'));
   if(records.length){
     const sample=records.filter(game=>game.champion===name);
     if(sample.length){
@@ -979,7 +1005,10 @@ function render(){
       const view={destiny:'운명의 무기 첫 전설 아이템',tiers:'등급별 증강 순위',guide:'공개 공략','profile-guide':'내 전적 공략',pair:'증강 TOP 4',item:'아이템 사용 순위',items:'최종 아이템 빌드','item-pairs':'아이템 2개 조합',mixed:'증강 × 아이템','full-mixed':'전체 증강 × 최종 빌드'}[mode];
       copy.append(element('h3',selected+' · '+view));
       if(!isPublic)copy.append(element('p',records.length+'경기 기준'));
-      if(records.length)copy.append(weightBadge(records.filter(game=>game.win).length,records.length));
+      if(records.length){
+        const wins=records.filter(game=>game.win).length;
+        copy.append(weightBadge(wins,records.length),element('p',weightMessage(wins,records.length),'load-copy'));
+      }
       const icon=gameIcon('c'+championIds[selected]);
       if(icon)context.append(icon);
       context.append(copy);
@@ -1005,7 +1034,7 @@ function render(){
     else if(destinyMode)renderDestiny(records,search);
     else if(isPublic){
       byId('guide').replaceChildren();
-      byId('note').textContent='26.23 아수라장 기준 공개 조합을 확인하세요.';
+      byId('note').textContent='26.23 공개 조합 · 내 선택 횟수는 계정 분석에서 확인할 수 있습니다.';
       renderLicensedGuide(byId('champion-filter').value);
     }else renderGuide(records,search);
     renderSources(records[0]?.championId||championIds[byId('champion-filter').value]);
@@ -1198,6 +1227,25 @@ function weightInfo(wins,total){
   if(wins===total)return {label:'0.0t 깃털',kind:'feather'};
   return {label:(1000*(total-wins)/total).toFixed(1)+'t 모래주머니',kind:'bag'};
 }
+function weightMessage(wins,total){
+  if(!total)return '아직 측정할 경기가 없습니다.';
+  const rate=wins/total;
+  if(rate===0)return '1000톤 풀세트. 오늘 훈련은 진짜 힘드네요.';
+  if(rate===1)return '오늘은 깃털처럼 가볍습니다.';
+  if(rate<.4)return '원판이 꽉 찼습니다. 진짜 힘든 세트예요.';
+  if(rate<.5)return '원판이 묵직합니다. 한 세트만 더.';
+  if(rate<.7)return '무게가 한결 가벼워졌습니다.';
+  return '가벼운 무게로 여유 있게 들어 올립니다.';
+}
+function loadMeter(wins,total){
+  const block=element('div','','load-block');
+  const strip=element('div','','plate-strip');
+  strip.setAttribute('aria-hidden','true');
+  const filled=total?Math.ceil(10*(total-wins)/total):0;
+  for(let i=0;i<10;i++)strip.append(element('span','','plate'+(i<filled?' plate-on':'')));
+  block.append(strip,element('p',weightMessage(wins,total),'load-copy'));
+  return block;
+}
 function weightBadge(wins,total){
   const {label,kind}=weightInfo(wins,total);
   const badge=element('span','','weight-badge weight-'+kind);
@@ -1240,11 +1288,11 @@ byId('hero-sample').textContent=50;
     picks.append(pick);
   }
   const augment=mostPlayed(records,'augment').map(entry=>entry.parts[0]+' '+entry.count+'회').join(' · ');
-  const open=element('button','조합 보기');
+  const open=element('button','훈련 기록 보기');
   open.type='button';
-  open.setAttribute('aria-label',name+' 조합 보기');
+  open.setAttribute('aria-label',name+' 훈련 기록 보기');
   open.onclick=()=>{selectPlayer(profile.player);byId('mode').value='profile-guide';resetPage();location.hash='explore';};
-  card.append(element('h3',name),source,metric,bar,weightBadge(wins,records.length),element('small','최다 챔피언'),picks,element('small','최다 증강'),element('div',augment,'metric'),open);
+  card.append(element('h3',name),source,metric,bar,weightBadge(wins,records.length),loadMeter(wins,records.length),element('small','최다 챔피언'),picks,element('small','최다 증강'),element('div',augment,'metric'),open);
   byId('overview').append(card);
 }
 }

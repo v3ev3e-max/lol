@@ -211,7 +211,7 @@ function sourceCredit(label,url){
 function renderSources(championId){
   const links=byId('source-links');
   links.replaceChildren(
-    sourceCredit('공개 선택률: ARAM Mayhem · CC BY 4.0 · arammayhem.com/data/'),
+    sourceCredit('공개 선택률: ARAM Mayhem · CC BY 4.0','https://arammayhem.com/data/'),
     sourceCredit('참고 자료: 증바GG 예능 증강','https://jeungba.gg/augments/fun/'),
     sourceCredit('증바GG 증강 시너지','https://jeungba.gg/combos/'),
     sourceCredit('ARAM Mayhem 콤보','https://arammayhem.com/ko-kr/combo/'),
@@ -548,33 +548,37 @@ function openChampion(name,mode='guide'){
   resetPage();
   location.hash='explore';
 }
-function renderLicensedGuide(name){
-  const panel=byId('guide');
-  const data=allChampionData[name];
-  if(!data)return;
+// Public guide: distinguish observed records, catalogue popularity, and editorial builds.
+function renderLicensedGuide(name,search=''){
+  const root=byId('guide'), data=allChampionData[name]; if(!data)return;
+  const local=games.filter(g=>g.champion===name), obs=statsOf(local);
+  const slug=championSlugs[name];
+  const header=panel(name+' · 챔피언 증강 공략','공개 조합과 등록 원판 전적을 분리합니다. 전체 서버의 챔피언별 증강 승률·티어는 내장하지 않습니다.');
+  const links=element('div','','guide-source-actions');
+  if(slug)links.append(publicLink('증바GG 최신 챔피언별 티어·증강·빌드', 'https://jeungba.gg/champions/'+slug+'/'));
+  links.append(publicLink('공개 데이터 다운로드 (CC BY 4.0)','https://arammayhem.com/data/'));
+  header.append(links);root.append(header);
+  const summary=panel('등록 원판 실전 분석',obs.n?obs.n+'경기 · 승률 '+percent(obs.rate)+(obs.n<10?' · 표본 부족':''):'이 챔피언의 등록 전적 없음');
+  const tally=new Map();
+  for(const g of local){const seen=new Set();for(const n of g.augments){const id=String(augmentAliases[n]??n);if(seen.has(id))continue;seen.add(id);const a=tally.get(id)||{n:0,w:0};a.n++;a.w+=g.win?1:0;tally.set(id,a);}}
   const builds=byChampionCombos.get(name)||[];
-  const card=element('article','','guide-card guide-card--wide');
-  card.append(element('h4',name+' · 공개 공략 '+builds.length+'개'));
-  const local=games.filter(g=>g.champion===name),obs=statsOf(local);
-  const localPanel=element('div','','feature-row');
-  localPanel.append(element('b','원판 실전 기록'),element('span',obs.n+'경기 · '+percent(obs.rate)));
-  if(obs.n<5)localPanel.append(element('small','표본 부족'));
-  card.append(localPanel);
-  if(obs.n){const picks=element('div','','combo-parts');const counts=new Map();local.forEach(g=>new Set(g.augments).forEach(a=>counts.set(a,(counts.get(a)||0)+1)));[...counts].sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([n,c])=>{const chip=augmentChip(n);picks.append(chip,element('small',c+'회'));});card.append(element('h4','원판 최다 증강'),picks);}
-
-  if(builds.length)card.append(element('p','아래 조합은 공개 제보 사례입니다. 증강을 눌러 등급과 효과를 확인하세요.','guide-intro'));
-  if(!builds.length){
-    card.append(element('p','공개 데이터에 이 챔피언의 조합이 없습니다. 아래에서 역할별 운명의 무기 선택 기준을 볼 수 있습니다.'));
-  }else{
-    const list=element('div','','licensed-grid');
-    for(const row of builds)list.append(licensedCard(row));
-    card.append(list);
-  }
-  const weapon=element('button','운명의 무기 첫템 보기');
-  weapon.type='button';
-  weapon.onclick=()=>openChampion(name,'destiny');
-  card.append(weapon,sourceCredit('조합 데이터: ARAM Mayhem · CC BY 4.0 · arammayhem.com/data/'));
-  panel.append(card);
+  const tagged=new Map();for(const [,augments,types] of builds)for(const n of augments){const id=String(augmentAliases[n]??n);if(!tagged.has(id))tagged.set(id,new Set());types.forEach(t=>tagged.get(id).add(t));}
+  const filter=selectField([['observed','등록 전적 선택 횟수순'],['public','전체 공개 선택률순'],['name','증강 이름순']],'증강 정렬');
+  const scope=selectField([['all','전체 현행 증강'],['observed','등록 전적에서 선택한 증강'],['combo','공개 조합에 포함된 증강']],'표시 범위');
+  const controls=element('div','','controls');controls.append(filter,scope);summary.append(controls,element('p','선택 횟수 및 승률은 등록 원판의 해당 챔피언 경기만 집계합니다. 전체 선택률은 챔피언별 수치가 아니며, 미관측은 등장 불가를 뜻하지 않습니다. 10회 미만 선택의 승률은 숨깁니다.'));const grid=element('div','','guide-rarity-grid');summary.append(grid);root.append(summary);
+  function draw(){grid.replaceChildren();for(const [rarity,label] of [['prismatic','프리즘'],['gold','골드'],['silver','실버']]){
+    const card=element('section','','guide-rarity');
+    const entries=Object.entries(augmentCatalog).filter(([id,[n,r,active]])=>active&&r===rarity&&lookupText(n,search)&&(scope.value==='all'||(scope.value==='observed'?tally.has(id):tagged.has(id))));
+    entries.sort(([a,[an]],[b,[bn]])=>(filter.value==='name'?0:filter.value==='public'?(publicAugmentRates[b]??-1)-(publicAugmentRates[a]??-1):(tally.get(b)?.n||0)-(tally.get(a)?.n||0))||an.localeCompare(bn,'ko'));
+    card.append(element('h4',label+' · '+entries.length+'개'));
+    const rows=element('div','','guide-augment-rows');
+    for(const [id,[n]] of entries){const count=tally.get(id),tags=tagged.get(id),r=element('div','','guide-augment-row');const left=element('div','','guide-augment-name');left.append(augmentChip(n,id));if(tags?.size)left.append(element('small',[...tags].map(t=>comboTypes[t]).filter(Boolean).join(' · ')||'공개 조합'));const right=element('div','','guide-augment-metrics');right.append(element('span',count?count.n+'회 · '+(100*count.n/obs.n).toFixed(1)+'%':'미관측'),element('small',count?.n>=10?'등록 승률 '+(100*count.w/count.n).toFixed(1)+'%':count?'승률 표본 부족':'등록 승률 미집계'),element('small',publicAugmentRates[id]===undefined?'전체 선택률 미집계':'전체 선택률 '+publicAugmentRates[id].toFixed(1)+'%'));r.append(left,right);rows.append(r);}
+    if(!entries.length)rows.append(element('p','해당 증강 없음'));card.append(rows);grid.append(card);
+  }}filter.onchange=scope.onchange=draw;draw();
+  const matches=builds.filter(([,a,t])=>!search||a.some(n=>lookupText(n,search))||t.some(n=>lookupText(comboTypes[n]||n,search)));
+  const combo=panel('공개 조합 사례 · '+matches.length+'개','ARAM Mayhem 제보 기반이며 승률 순위나 확정 추천이 아닙니다.');
+  if(matches.length){const list=element('div','','licensed-grid');for(const row of matches)list.append(licensedCard(row,local));combo.append(list);}else combo.append(element('p',builds.length?'검색 조건에 맞는 조합 없음':'내장 공개 조합 없음 · 증바GG 원본 공략에서 확인하세요.'));
+  combo.append(makeButton('운명의 무기 첫템 보기',()=>openChampion(name,'destiny')),sourceCredit('데이터 출처: arammayhem.com (CC BY 4.0)','https://arammayhem.com/data/'));root.append(combo);
 }
 function licensedCard([name,augments,types,url],records=[]){
   const card=element('article','','guide-card licensed-card');
@@ -592,7 +596,7 @@ function licensedCard([name,augments,types,url],records=[]){
       card.append(element('p','등록 전적 '+observed+' / '+sample.length+'경기'));
     }
   }
-  card.append(sourceCredit('제보 출처: ARAM Mayhem'));
+  card.append(sourceCredit('제보 출처: ARAM Mayhem',url));
   return card;
 }
 function renderDestiny(records,search){
@@ -814,6 +818,7 @@ function showMainTab(tab){
   byId('explore').hidden=!analysis;
   byId('summary').hidden=tab!=='summary';
   byId('rpg-zone').hidden=tab!=='training';
+  if(tab==='training')GymRPGUI.syncDay();
   byId('notices').hidden=tab!=='notices';
   for(const [id,value] of [['scope-account','account'],['scope-public','guide'],['tab-summary','summary'],['tab-training','training'],['tab-notices','notices']])byId(id).setAttribute('aria-pressed',String(tab===value));
   byId('explore-heading').textContent=tab==='guide'?'챔피언·증강 공략':'원판 증강 분석';
@@ -914,8 +919,8 @@ function render(){
     else if(destinyMode)renderDestiny(records,search);
     else if(isPublic){
       byId('guide').replaceChildren();
-      byId('note').textContent='26.23 공개 조합 · 원판별 선택 횟수는 원판 분석에서 확인할 수 있습니다.';
-      renderLicensedGuide(byId('champion-filter').value);
+      byId('note').textContent='챔피언별 공개 조합 · 등록 전적 · 전체 증강 목록을 구분하여 표시합니다.';
+      renderLicensedGuide(byId('champion-filter').value,search);
     }else renderGuide(records,search);
     if(extraMode)byId('source-links').replaceChildren();else renderSources(records[0]?.championId||championIds[byId('champion-filter').value]);
     byId('stats').textContent=labMode||gymRankMode?'등록 전적 '+games.length+'건 · 실전 표본':destinyMode?'26.23 첫 전설 아이템':catalogMode?'26.23 증강 도감':ideasMode?'26.23 공개 조합':isPublic?'26.23 아수라장':records.length+'경기 기준';
@@ -1407,10 +1412,10 @@ window.addEventListener('message',event=>{
   if(!supportedExtensions.has(event.data.version))return;
   extensionVerified=true;connectedExtension=event.data.version;
   if(!adminUnlocked)return;
-  byId('extension-status').textContent='웹 1.7.13 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+  byId('extension-status').textContent='웹 1.7.15 · 연결된 확장 프로그램 '+event.data.version+' ✓';
 });
 window.postMessage({type:'mayhem-refresh-probe',id:probeId},location.origin==='null'?'*':location.origin);
-setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.7.13 · 확장 프로그램 1.4.3 미확인 (설치/새로고침 필요)';},2500);
+setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.7.15 · 확장 프로그램 1.4.3 미확인 (설치/새로고침 필요)';},2500);
 function finishRefresh(message){
   clearTimeout(refreshTimer);
   requestId='';
@@ -1505,7 +1510,7 @@ window.addEventListener('message',event=>{
   if(event.data.type==='mayhem-refresh-ready'){
     if(refreshReady)return;
     refreshReady=true;extensionVerified=true;connectedExtension=event.data.version;
-    byId('extension-status').textContent='웹 1.7.13 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+    byId('extension-status').textContent='웹 1.7.15 · 연결된 확장 프로그램 '+event.data.version+' ✓';
     clearTimeout(refreshTimer);
     activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · PlayARAM.gg에서 갱신 및 조회 중…'+(event.data.version?' (v'+event.data.version+')':'');
     refreshTimer=setTimeout(()=>{if(batch.partial){batch.ok++;batch.warnings.push(target+' 우선 반영 유지 · 추가 수집 시간 초과');}else batch.errors.push(target+' (갱신 시간 초과)');nextRefresh();},240000);

@@ -224,6 +224,9 @@ body { background: linear-gradient(#09101be8,#09101bf8 36rem),var(--hero-art) ce
  .hero-search input { flex:1 1 10rem; }
  .hero-search .primary { flex:0 0 auto; }
 }
+
+.source-credit { display:inline-block; margin:.28rem 0; color:var(--muted); font-size:.8125rem; overflow-wrap:anywhere; }
+.fun-categories button { text-align:left; color:var(--text); background:#15273a; }
 </style><main>
 <nav class="topbar" aria-label="페이지 탐색"><a class="brand" href="#"><span class="brand-mark" aria-hidden="true">✦</span> 증바람 헬스</a><div class="toplinks"><a href="#summary">계정 요약</a><a href="#explore">조합 탐색</a><a id="open-find" href="#find">계정 찾기</a></div></nav>
 <header class="hero"><h1>증바람 헬스</h1><p id="snapshot-date">한국 서버 · 2026년 12월 6일 조회</p><div class="hero-facts"><span><b id="hero-accounts"></b>계정</span><span><b id="hero-games"></b>경기 기록</span><span><b id="hero-sample"></b>계정별 최근 경기</span></div><form id="global-champion-form" class="hero-search"><input id="global-champion" type="search" list="global-champion-list" autocomplete="off" placeholder="챔피언 검색 · 예: 벨코즈" aria-label="전체 챔피언 검색" required><button type="submit" class="primary">공략 보기</button><datalist id="global-champion-list"></datalist><p id="global-champion-status" role="status"></p></form></header>
@@ -234,8 +237,7 @@ body { background: linear-gradient(#09101be8,#09101bf8 36rem),var(--hero-art) ce
 <div class="controls"><input id="account" type="search" aria-label="플레이어 이름 또는 Riot ID" list="account-options" maxlength="48" placeholder="예시 이름#KR1" required>
 <datalist id="account-options"></datalist>
 <button id="lookup" type="submit">계정 찾기</button>
-<button id="register" type="submit" class="primary">추가 및 전적 불러오기</button>
-<a href="https://playaram.gg/ko" target="_blank" rel="noopener">증강 칼바람 전적 조회</a></div>
+<button id="register" type="submit" class="primary">추가 및 전적 불러오기</button></div>
 </form>
 <p><a href="./mayhem-refresh.zip" download>Chrome 전적 갱신 확장 프로그램</a></p>
 <p id="account-status" role="status">Riot ID(이름#태그)를 입력하면 해당 계정의 아수라장 전적을 조회합니다.</p>
@@ -338,13 +340,7 @@ byId('accounts').onsubmit=event=>{
     status.textContent='등록된 계정 '+suggestions.join(', ')+'을 찾았습니다. 선택 기록에서 계정을 고르세요.';
     return;
   }
-  const href=id?'https://playaram.gg/ko/profile/kr/'+encodeURIComponent(value):'https://www.google.com/search?q='+encodeURIComponent('site:op.gg/lol/summoners/kr "'+value+'"');
-  const link=document.createElement('a');
-  link.href=href;
-  link.target='_blank';
-  link.rel='noopener';
-  link.textContent=id?'PlayARAM.gg에서 한국 서버 아수라장 조회':'한국 서버 공개 프로필 검색';
-  status.replaceChildren('등록된 계정이 없습니다. ',link);
+  status.textContent=id?'등록된 계정이 없습니다. 추가 및 전적 불러오기를 눌러 이 화면에서 조회하세요.':'새 계정은 이름#태그를 입력한 뒤 추가 및 전적 불러오기를 누르세요.';
 };
 
 function augmentSets(values,size,offset=0,chosen=[]){
@@ -452,26 +448,22 @@ const augmentTags={"2":["속도","보조"],"4":["일반"],"6":["피해","보조"
 const publicAugmentRates={"152":24.64,"154":15.21,"156":19.64,"1001":20.46,"1002":9.91,"1004":31.48,"1005":2.53,"1006":11.42,"1007":48.05,"1011":12.81,"1013":18.42,"1015":9.55,"1018":9.5,"1019":16.92,"1020":11.01,"1022":27.26,"1025":19.84,"1026":6.56,"1028":18.56,"1029":39.58,"1030":45.48,"1036":9.73,"1037":5.08,"1038":26.64,"1041":36.27,"1044":19.54,"1045":21.93,"1046":13.34,"1047":12.86,"1048":59.84,"1051":6.7,"1053":36.84,"1054":11.57,"1056":15.72,"1057":3.13,"1058":32.29,"1060":14.42,"1061":2.41,"1062":9.03,"1063":7.37,"1067":2.5,"1068":53.66,"1071":26.91,"1072":3.08,"1073":22.38,"1074":8.53,"1076":4.17,"1077":29.95,"1079":12.8,"1080":18.04,"1081":11.34,"1084":23.2,"1087":14.35,"1088":21.2,"1092":25.81,"1095":2.18,"1097":27.53,"1098":15.41,"1103":24.94,"1104":5.66,"1105":25.19,"1112":17.21,"1113":22.78,"1115":20.17,"1118":2.96,"1129":17.84,"1133":21.89,"1134":16.3,"1136":12.59,"1138":34.01,"1141":3.15,"1149":4.07,"1150":15.27,"1151":18.4,"1170":19.56,"1180":8.53,"1181":24.98,"1187":0.41,"1194":12.24,"1195":28.48,"1204":6.28,"1205":37.59,"1206":21.33,"1211":18.15,"1214":15.76,"1225":25.96,"1238":57.39,"1243":29.9,"1301":7.48,"1305":21.73,"1308":8.48,"1310":27.72,"1311":9.58,"1314":2.82,"1315":11.11,"1318":19.23,"1319":12.59,"1320":29.45,"1322":14.63,"1323":9.29,"1324":3.39,"1325":4.65,"1326":13.6,"1328":19.35,"1329":26.68,"1331":1.5,"1332":8.92,"1333":31.3,"1335":7.15,"1336":32.5,"1337":3.88,"1344":22,"1347":2.58,"1348":0.38,"1349":22.9,"1353":33.86,"1358":8.73,"1361":9.18,"1373":49.46,"1375":7.63,"1384":21.83,"1386":2.18,"1388":35.95,"1389":4.76,"1390":26.28,"1392":7.45,"1401":11.59,"1402":7.54,"1403":13.12,"1404":7.53,"1413":5.63,"1415":31.36,"1416":14.88,"1420":3.59,"1421":2.54,"1996":12.07,"2004":3.27,"2005":15.31,"2009":29.67,"2010":13.02,"2016":12.53,"2018":40.18,"2026":8.21,"2032":4.32,"2043":5.19,"2054":5.11,"2055":6.89,"2062":8.33,"2064":6.42,"2065":1.71,"2072":9.33,"2073":14.38,"2076":7.59,"2077":16.9,"2078":6.05,"2083":40.93,"2087":39.82,"2088":9.02,"2091":16.74,"2096":12.05,"2098":6.87,"2099":13.6,"2100":21.58,"2102":11.89,"2104":4.36,"2107":5.43,"2111":7.87,"2115":4.45,"2116":19.88,"2119":2.45,"2123":15.66,"2125":6.74,"2127":30.34,"2129":3.93,"2131":5.56,"2132":35.99,"2133":2.11,"2135":4.96,"2136":6.93,"2138":4.05,"2139":5.79,"2141":17.51,"2157":23.8,"3004":16.76,"3016":8.08,"3018":27.15,"3025":2.15,"3036":8.6,"3039":12.85,"3048":12.62,"3049":18.72,"3051":11.43,"3052":8,"3053":2.46,"3055":43.13,"3058":8.24,"3059":17.68,"3060":25.2,"3063":9.98,"3071":6.29,"3075":9.09,"3078":46.05,"3079":5.2,"3081":52.1,"3085":14.52,"3086":55.4,"3088":22.39,"3094":20.04,"3116":34.46,"3118":30.77,"3121":7.22,"3123":30.2,"3129":15.43,"3131":37.42,"3132":14.65,"3134":17.07,"3149":1.73,"3150":30.4,"3159":11.01,"3163":7.09,"3262":9.92,"3263":23.96,"3264":12.99,"3265":16.92,"12317":20.17};
 const augmentDescriptions={"보석 건틀릿":"스킬 피해에도 치명타가 적용되어 스킬 위주의 빌드에서 치명타를 활용할 수 있습니다.","신비한 주먹":"기본 공격의 적중 효과로 스킬 재사용 대기시간을 줄입니다.","환영 무기":"피해를 주는 스킬에 적중 효과를 연결합니다. 대상별 발동 제한이 있습니다.","노련한 저격수":"멀리서 적 챔피언에게 적중한 스킬을 더 자주 사용할 수 있게 합니다.","탱크 엔진":"처치 관여로 체력과 크기 중첩을 쌓습니다. 사망하면 중첩 일부를 잃습니다.","거인":"체력과 챔피언 크기를 키웁니다.","유레카":"주문력이 높을수록 스킬 가속을 더 얻습니다.","전환: 골드":"무작위 골드 등급 증강을 추가로 얻습니다.","전환: 프리즘":"무작위 프리즘 등급 증강을 추가로 얻습니다."};
 const championSlugs={"애쉬":"ashe","티모":"teemo","케이틀린":"caitlyn","탐 켄치":"tahmkench","루시안":"lucian","이즈리얼":"ezreal","미스 포츈":"missfortune","카이사":"kaisa","진":"jhin","트위스티드 페이트":"twistedfate","스몰더":"smolder","야스오":"yasuo","카서스":"karthus","그레이브즈":"graves","브랜드":"brand","아우렐리온 솔":"aurelionsol","마스터 이":"masteryi","갱플랭크":"gangplank","세트":"sett","모르가나":"morgana","라이즈":"ryze","말파이트":"malphite","샤코":"shaco","제이스":"jayce","요네":"yone","베인":"vayne","신 짜오":"xinzhao","트런들":"trundle","스웨인":"swain","징크스":"jinx","에코":"ekko","헤카림":"hecarim","드레이븐":"draven","바루스":"varus","자르반 4세":"jarvaniv","문도 박사":"drmundo","사일러스":"sylas","코르키":"corki","제드":"zed","피즈":"fizz","세나":"senna","트위치":"twitch","릴리아":"lillia","카타리나":"katarina","케인":"kayn","피오라":"fiora","마오카이":"maokai","트린다미어":"tryndamere","쓰레쉬":"thresh","세라핀":"seraphine","니달리":"nidalee","리 신":"leesin","초가스":"chogath","다리우스":"darius","블리츠크랭크":"blitzcrank","블라디미르":"vladimir","볼리베어":"volibear","제라스":"xerath","베이가":"veigar","모데카이저":"mordekaiser","신지드":"singed","트리스타나":"tristana","케일":"kayle","럭스":"lux","멜":"mel","아트록스":"aatrox","가렌":"garen","판테온":"pantheon","오로라":"aurora","아리":"ahri","직스":"ziggs","카직스":"khazix","신드라":"syndra","렝가":"rengar","알리스타":"alistar","잭스":"jax","유나라":"yunara","빅토르":"viktor","럼블":"rumble","말자하":"malzahar","오공":"monkeyking","갈리오":"galio","파이크":"pyke","노틸러스":"nautilus","그라가스":"gragas","비에고":"viego","나서스":"nasus","벨코즈":"velkoz","시비르":"sivir","탈론":"talon","그웬":"gwen","소나":"sona","벨베스":"belveth","암베사":"ambessa","우디르":"udyr","사이온":"sion","질리언":"zilean","자이라":"zyra","흐웨이":"hwei","사미라":"samira","레오나":"leona","로크":"locke","자야":"xayah","코그모":"kogmaw","아펠리오스":"aphelios","쉔":"shen","아무무":"amumu","레넥톤":"renekton","쉬바나":"shyvana","오른":"ornn","이렐리아":"irelia","오리아나":"orianna","나르":"gnar","아칼리":"akali","피들스틱":"fiddlesticks","녹턴":"nocturne","자헨":"zaahen","나피리":"naafiri","소라카":"soraka","킨드레드":"kindred","카르마":"karma","바이":"vi","일라오이":"illaoi","키아나":"qiyana","다이애나":"diana","뽀삐":"poppy","렐":"rell","하이머딩거":"heimerdinger","카사딘":"kassadin","르블랑":"leblanc","유미":"yuumi","탈리야":"taliyah","우르곳":"urgot","리븐":"riven","아크샨":"akshan","세주아니":"sejuani","조이":"zoe","아지르":"azir","리산드라":"lissandra","니코":"neeko","카밀":"camille","브라이어":"briar","누누와 윌럼프":"nunu","스카너":"skarner","칼리스타":"kalista","애니":"annie","잔나":"janna","워윅":"warwick","벡스":"vex","애니비아":"anivia","밀리오":"milio","케넨":"kennen","크산테":"ksante","카시오페아":"cassiopeia","브라움":"braum","퀸":"quinn","제리":"zeri","올라프":"olaf","레나타 글라스크":"renata","나미":"nami","람머스":"rammus","자크":"zac","룰루":"lulu","엘리스":"elise","닐라":"nilah","이블린":"evelynn","라칸":"rakan","타릭":"taric","바드":"bard","클레드":"kled","렉사이":"reksai","아이번":"ivern","요릭":"yorick"};
-function sourceLink(label,url){
-  const link=element('a',label,'source-link');
-  link.href=url;
-  link.target='_blank';
-  link.rel='noopener';
-  return link;
+function sourceCredit(label){
+  return element('span',label,'source-credit');
 }
 function renderSources(championId){
   const links=byId('source-links');
   links.replaceChildren(
-    sourceLink('공개 선택률: ARAM Mayhem (CC BY 4.0)','https://arammayhem.com/data/'),
-    sourceLink('증바GG 예능 증강 전체',funGuideUrl),
-    sourceLink('증바GG 증강 시너지','https://jeungba.gg/combos/'),
-    sourceLink('ARAM Mayhem 콤보','https://arammayhem.com/ko-kr/combo/'),
-    sourceLink('라이엇 26.23 패치 노트','https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-23-notes/')
+    sourceCredit('공개 선택률: ARAM Mayhem · CC BY 4.0 · arammayhem.com/data/'),
+    sourceCredit('참고 자료: 증바GG 예능 증강'),
+    sourceCredit('증바GG 증강 시너지','https://jeungba.gg/combos/'),
+    sourceCredit('ARAM Mayhem 콤보','https://arammayhem.com/ko-kr/combo/'),
+    sourceCredit('라이엇 26.23 패치 노트','https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-23-notes/')
   );
   const slug=championSlugs[byId('champion-filter').value];
-  if(slug)links.append(sourceLink('증바GG 챔피언 등급별 순위','https://jeungba.gg/champions/'+slug+'/'));
-  links.append(sourceLink('증강 아이콘·등급: CommunityDragon','https://raw.communitydragon.org/16.23/plugins/rcp-be-lol-game-data/global/ko_kr/v1/'));
-  if(championId)links.append(sourceLink('ARAMGG 챔피언 통계','https://aramgg.com/ko/champion-stats/'+encodeURIComponent(championId)));
+  if(slug)links.append(sourceCredit('증바GG 챔피언 등급별 순위','https://jeungba.gg/champions/'+slug+'/'));
+  links.append(sourceCredit('증강 아이콘·등급: CommunityDragon'));
+  if(championId)links.append(sourceCredit('ARAMGG 챔피언 통계','https://aramgg.com/ko/champion-stats/'+encodeURIComponent(championId)));
 }
 function augmentIcon(name,key=augmentAliases[name]){
   const position=augmentCatalog[key]?.[3];
@@ -529,7 +521,7 @@ function showAugment(id){
     }
     body.append(picks);
   }
-  body.append(sourceLink('랭킹 데이터 출처','https://arammayhem.com/data/'));
+  body.append(sourceCredit('랭킹 데이터 출처','https://arammayhem.com/data/'));
   dialog.showModal();
 }
 function renderTiers(records,search,catalogMode=false){
@@ -577,9 +569,18 @@ function renderIdeas(records,search){
   const panel=byId('guide');
   panel.replaceChildren();
   const directory=element('article','','guide-card guide-card--wide fun-index');
-  directory.append(element('h4','증바GG 예능 증강 전체 분류'),sourceLink('전체 원본 목록 열기',funGuideUrl));
+  directory.append(element('h4','증강으로 도파민 조합 찾기'));
   const categoryLinks=element('div','','fun-categories');
-  for(const [title,slug,count] of funCategories)categoryLinks.append(sourceLink(title+' · '+count+'개',funGuideUrl+'#fun-'+slug));
+  for(const name of ['장갑 충격','벌이다!!!','신비한 주먹','환영 무기','붐 앤 베이스','검을 뽑아라','보석 건틀릿','운명의 무기']){
+    const button=element('button',name);
+    button.type='button';
+    button.onclick=()=>{byId('query').value=name;ideaPage=1;resetPage();};
+    categoryLinks.append(button);
+  }
+  const clear=element('button','전체 조합');
+  clear.type='button';
+  clear.onclick=()=>{byId('query').value='';ideaPage=1;resetPage();};
+  categoryLinks.append(clear);
   directory.append(categoryLinks);
   panel.append(directory);
   byId('note').textContent='26.23 출처에서 확인한 '+comboIdeas.length+'개 예시입니다. 내 전적의 관측 횟수를 함께 표시합니다.';
@@ -594,7 +595,7 @@ function renderIdeas(records,search){
     const observed=sample.filter(game=>idea.augments.every(name=>game.augments.includes(name)));
     card.append(chips);
     if(idea.play)card.append(element('p',idea.play));
-    card.append(element('p',sample.length?'내 전적 '+observed.length+' / '+sample.length+'경기':'내 전적에 해당 챔피언 경기 없음'),sourceLink(idea.source,idea.url));
+    card.append(element('p',sample.length?'내 전적 '+observed.length+' / '+sample.length+'경기':'내 전적에 해당 챔피언 경기 없음'),sourceCredit(idea.source,idea.url));
     panel.append(card);
   }
   renderLicensedIdeas(records,search);
@@ -701,7 +702,7 @@ function renderLicensedGuide(name){
   const weapon=element('button','운명의 무기 첫템 보기');
   weapon.type='button';
   weapon.onclick=()=>openChampion(name,'destiny');
-  card.append(weapon,sourceLink('조합 데이터: ARAM Mayhem (CC BY 4.0)','https://arammayhem.com/data/'));
+  card.append(weapon,sourceCredit('조합 데이터: ARAM Mayhem · CC BY 4.0 · arammayhem.com/data/'));
   panel.append(card);
 }
 function licensedCard([name,augments,types,url],records=[]){
@@ -720,7 +721,7 @@ function licensedCard([name,augments,types,url],records=[]){
       card.append(element('p','등록 전적 '+observed+' / '+sample.length+'경기'));
     }
   }
-  card.append(sourceLink('ARAM Mayhem 제보 출처',url));
+  card.append(sourceCredit('제보 출처: ARAM Mayhem'));
   return card;
 }
 function renderDestiny(records,search){
@@ -766,7 +767,7 @@ function renderDestiny(records,search){
   catalog.append(element('summary','참고 전설 아이템 목록 · '+matched.length+'개'),grid);
   panel.append(catalog);
   const sources=element('article','','guide-card guide-card--wide');
-  sources.append(sourceLink('증바GG 운명의 무기','https://jeungba.gg/augments/weapon-of-destiny/'),element('br'),sourceLink('역할별 성장 기준 · ARAMGG','https://dtodo.cn/ko/blog/weapon-of-destiny-first-item-guide'));
+  sources.append(sourceCredit('증바GG 운명의 무기','https://jeungba.gg/augments/weapon-of-destiny/'),element('br'),sourceCredit('역할별 성장 기준 · ARAMGG','https://dtodo.cn/ko/blog/weapon-of-destiny-first-item-guide'));
   panel.append(sources);
 }
 let ideaPage=1;
@@ -1088,11 +1089,7 @@ byId('hero-sample').textContent=50;
   for(const {profile,records,wins} of accounts){
   const card=element('article','','player-card');
   const [name,tag]=profile.player.split('#');
-  const source=element('a','#'+tag,'card-id');
-  source.href=profile.url;
-  source.target='_blank';
-  source.rel='noopener';
-  source.setAttribute('aria-label',profile.player+' 전적 출처');
+  const source=element('span','#'+tag,'card-id');
   const rate=100*wins/records.length;
   const metric=element('div','','metric');
   metric.append(element('b',rate.toFixed(1)+'%'), ' 승률 · '+wins+'승 '+(records.length-wins)+'패');

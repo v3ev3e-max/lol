@@ -675,8 +675,9 @@ function rankedEntries(records,mode,pool,sizes=[...selectedSizes]){
   return rankings.get(key);
 }
 function matchEntries(records){
+  const partyIndex=MayhemParty.build(profiles,GymRPG.dump().members);
   return [...records].sort((a,b)=>Number(b.id)-Number(a.id)).map(game=>({
-    player:game.player,win:game.win,game,
+    player:game.player,win:game.win,game,party:MayhemParty.describe(partyIndex,game),
     parts:[game.champion,...game.augments,...game.items.map(item=>item[1])],
     gameItemIds:[null,...game.augments.map(()=>null),...game.items.map(item=>item[0])]
   }));
@@ -807,10 +808,9 @@ function showMainTab(tab){
   activeMainTab=tab;
   const analysis=tab==='account'||tab==='guide';
   byId('account-dock').hidden=!analysis;
-  byId('heavy-spotlight').hidden=tab!=='account';
   byId('account-ranking').hidden=!analysis;
   byId('analysis-hero').hidden=!analysis;
-  byId('analysis-tools').hidden=!analysis;
+  byId('analysis-tools').hidden=tab!=='account';
   byId('explore').hidden=!analysis;
   byId('summary').hidden=tab!=='summary';
   byId('rpg-zone').hidden=tab!=='training';
@@ -847,9 +847,6 @@ function render(){
   const topAugments=mode==='pair';
   const weightView=mode==='champion';
   byId('weight-control').hidden=!weightView;
-  byId('champion-sort-actions').hidden=!weightView;
-  byId('champ-win-high').setAttribute('aria-pressed',String(byId('weight-sort').value==='light'));
-  byId('champ-win-low').setAttribute('aria-pressed',String(byId('weight-sort').value==='heavy'));
   const matchView=mode==='games';
   byId('results-table').classList.toggle('match-table',matchView);
   byId('match-augment-label').hidden=!matchView;
@@ -895,9 +892,11 @@ function render(){
   const topic=extraMode?mode:labMode?'lab':gymRankMode?'gym-rank':destinyMode?'destiny':catalogMode?'codex':tiersMode?'tiers':ideasMode?'ideas':mode==='profile-guide'?'profile-guide':guideMode?'guide':matchView?'games':['items','item','item-frequency','item-pairs','mixed','full-mixed'].includes(mode)?'item':mode==='champion'?'champion':topAugments?'pair':'set';
   for(const button of byId('topics').querySelectorAll('button')){
     button.hidden=publicModes.has(button.dataset.topic)!==isPublic;
-    button.setAttribute('aria-pressed',String(button.dataset.topic===topic));
+    button.setAttribute('aria-pressed',String(button.dataset.topic===mode));
   }
   byId('more-public').hidden=!isPublic;
+  byId('more-account').hidden=isPublic;
+  if(byId('more-account').querySelector('button[data-topic="'+mode+'"]'))byId('more-account').open=true;
   if(['patch','handbook'].includes(mode))byId('more-public').open=true;
   byId('size-control').hidden=mode!=='set';
   byId('pool-control').hidden=Boolean(player)||matchView||guideMode;
@@ -939,7 +938,7 @@ function render(){
       entry.rank=rank;
       return rank<=4;
     })
-    .filter(entry=>entry.parts.some(part=>searchKey(part).includes(search))||searchKey(entry.parts.join(' ')).includes(search));
+    .filter(entry=>entry.parts.some(part=>searchKey(part).includes(search))||searchKey(entry.parts.join(' ')).includes(search)||(matchView&&[entry.player,entry.party.label,...entry.party.allies,...entry.party.opponents].some(part=>searchKey(part).includes(search))));
   if(topAugments&&!pool)results.sort((a,b)=>a.player.localeCompare(b.player,'ko')||a.rank-b.rank);
   const weightSort=byId('weight-sort').value;
   if(weightView&&weightSort!=='played'){
@@ -958,7 +957,7 @@ function render(){
     'item-frequency':'아이템을 하나씩 표시합니다. 같은 경기에서 같은 아이템은 한 번으로 집계합니다.',
     item:'선택한 챔피언으로 플레이한 경기 중 이 아이템을 최종 장착한 횟수입니다.'
   };
-  byId('note').textContent=!records.length?'이 원판의 전적이 없습니다. 관리자에게 전적 갱신을 요청하세요.':!results.length?'검색 조건에 맞는 결과가 없습니다.':matchView?results.length+'경기 · 최근 경기순':weightView?results.length+'개 결과 · 승률이 낮을수록 무게가 증가합니다.':results.length+'개 결과 · 사용 횟수 내림차순. '+(descriptions[mode]||'');
+  byId('note').textContent=!records.length?'이 원판의 전적이 없습니다. 관리자에게 전적 갱신을 요청하세요.':!results.length?'검색 조건에 맞는 결과가 없습니다.':matchView?results.length+'경기 · 최근 경기순 · 인큐는 등록 원판의 동일 경기·같은 팀 기록에 따른 추정 (실제 파티 여부 미확인)':weightView?results.length+'개 결과 · 승률이 낮을수록 무게가 증가합니다.':results.length+'개 결과 · 사용 횟수 내림차순. '+(descriptions[mode]||'');
   const totalPages=Math.max(1,Math.ceil(results.length/pageSize));
   currentPage=Math.min(currentPage,totalPages);
   const offset=(currentPage-1)*pageSize;
@@ -1011,6 +1010,24 @@ function render(){
     rank.textContent=String(position);
     if(matchView){
       const game=entry.game;
+      const party=entry.party;
+      const partyBox=element('div','','match-party');
+      const partyLabel=element('span',party.label,'party-label'+(party.allies.length&&!party.inconsistent?' party-group':''));
+      partyBox.append(partyLabel);
+      if(party.allies.length){
+        partyBox.append(element('small','같은 팀 원판','party-caption'));
+        const allies=element('div','','party-names');
+        for(const name of party.allies)allies.append(element('span',name,'party-name'));
+        partyBox.append(allies);
+      }else partyBox.append(element('small','등록 원판 동행 기록 없음 · 솔로 여부 미확인','party-caption'));
+      if(party.opponents.length){
+        partyBox.append(element('small','상대 팀 원판 (인큐 제외)','party-caption'));
+        const opponents=element('div','','party-names party-opponents');
+        for(const name of party.opponents)opponents.append(element('span',name,'party-name'));
+        partyBox.append(opponents);
+      }
+      if(party.inconsistent)partyBox.append(element('small','원본 기록 확인 필요','party-caption'));
+      person.append(partyBox);
       const championCell=element('td'),augCell=element('td'),itemCell=element('td');
       championCell.append(element('div','챔피언','match-section-label'));
       const champChip=element('span','','combo-chip has-icon');
@@ -1163,7 +1180,7 @@ function loadMeter(wins,total){
   strip.setAttribute('aria-hidden','true');
   const filled=total?Math.ceil(10*(total-wins)/total):0;
   for(let i=0;i<10;i++)strip.append(element('span','','plate'+(i<filled?' plate-on':'')));
-  block.append(strip,element('p',weightMessage(wins,total),'load-copy'));
+  block.append(strip);
   return block;
 }
 function weightBadge(wins,total){
@@ -1171,6 +1188,7 @@ function weightBadge(wins,total){
   const badge=element('span','','weight-badge weight-'+kind);
   const mark=element('span','','weight-mark');
   mark.setAttribute('aria-hidden','true');
+  mark.append(GymPlates.image(total>=10?1000*(total-wins)/total:null,'weight-plate-art'));
   badge.append(mark,label+(total?' (승률 '+(100*wins/total).toFixed(1)+'%)':''));
   return badge;
 }
@@ -1209,7 +1227,7 @@ function trainingCard(records){
   const sorted=trainingOrder(records),recent=sorted.slice(0,10),previous=sorted.slice(10,20);
   const box=element('div','','training-note');
   const [title,quip]=personalTrainingBadge(records);
-  box.append(element('span',title,'gym-title'),element('p',quip));
+  box.append(element('span',title,'gym-title'),element('p',trainingBadge(records)[1]));
   const markers=element('div','','training-form');
   markers.setAttribute('aria-label','최근 10경기, 왼쪽부터 최신순');
   recent.forEach(game=>markers.append(element('span',game.win?'승':'패',game.win?'w':'l')));
@@ -1239,9 +1257,8 @@ function renderGymInsights(accounts){
 let userWinHigh=true;
 const expandedMembers=new Set();
 function renderAccountRanking(){
-  const root=byId('players'),spot=byId('heavy-spotlight');
+  const root=byId('players');
   const ranked=profiles.map(p=>({name:p.player,records:p.records,w:trainingWeight(p.records),form:recentForm(p.records)})).sort((a,b)=>(b.records.length>=10)-(a.records.length>=10)||(b.w??-1)-(a.w??-1)||b.form.losses-a.form.losses||b.form.lossStreak-a.form.lossStreak||b.form.latestLoss-a.form.latestLoss||a.name.localeCompare(b.name,'ko'));
-  const eligible=ranked.filter(a=>a.records.length>=10);
   const all=tabs.find(([n])=>!n)?.[1];
   if(all){all.className='account-all';all.textContent='전체 원판 분석';}
   const rows=[];
@@ -1253,26 +1270,19 @@ function renderAccountRanking(){
     button.className='account-rank-row';
     button.dataset.heavy=String(measured&&a.w>500);
     const name=element('span',a.name,'rank-name'),weight=element('strong',measured?a.w.toFixed(1)+'t':'측정 대기','rank-weight');
-    button.replaceChildren(element('span',measured?String(i+1):'—','rank-number'),name,weight,element('small',(measured?title+' · ':'')+joke,'rank-joke'));
+    button.replaceChildren(element('span',measured?String(i+1):'—','rank-number'),GymPlates.image(measured?a.w:null,'rank-plate-art'),name,weight,element('small',(i===0&&measured?'최중량 · ':'')+(measured?title+' · ':'')+joke,'rank-joke'));
     button.setAttribute('aria-label',a.name+' '+(measured?a.w.toFixed(1)+'t':'측정 대기')+' 원판 분석');
     rows.push(button);
   }
   root.replaceChildren(...(all?[all]:[]),...rows);
   byId('account-ranking-label').textContent='등록 원판 '+ranked.length+'장 · 중량 높은 순';
-  spot.replaceChildren();
-  if(eligible.length){
-    const top=eligible[0],label=top.w>500?'현재 최중량 원판':'현재 최고 중량';
-    spot.append(element('span',label,'spot-kicker'),element('strong',top.name,'spot-name'),element('b',top.w.toFixed(1)+'t','spot-weight'),element('p',personalTrainingBadge(top.records)[1],'spot-joke'));
-  }else spot.append(element('p','10경기 이상 기록이 생기면 중량 순위를 표시합니다.'));
+
 }
 function renderOverview(){
   renderAccountRanking();
   for(const p of profiles)GymRPG.update(p.player,p.records);
   GymRPGUI.render(profiles);
 byId('overview').replaceChildren();
-byId('hero-accounts').textContent=profiles.length;
-byId('hero-games').textContent=games.length;
-byId('hero-sample').textContent=50;
   const accounts=profiles.map(profile=>{
     const records=games.filter(game=>game.player===profile.player);
     return {profile,records,wins:records.filter(game=>game.win).length};
@@ -1318,12 +1328,9 @@ byId('hero-sample').textContent=50;
   const metrics=element('div','','member-metrics');metrics.append(metric,weight);
   const actions=element('div','','member-actions');actions.append(open);
   const plate=element('div','','plate-display');
-  const disc=element('div','','plate-disc');
-  disc.setAttribute('aria-hidden','true');
-  disc.append(element('span','MAYHEM','plate-stamp'),element('span','','plate-hole'),element('span',gameLoad===null?'—':gameLoad.toFixed(1)+'t','plate-stamp-weight'));
-  plate.append(disc,element('span','원판 ID · '+profile.player,'plate-identity'));
+  plate.append(GymPlates.image(records.length>=10?gameLoad:null,'member-plate-art'));
 
-  card.append(element('h3',name),source,plate,metrics,bar,GymRPGUI.card(profile.player,records),element('small',personalTrainingBadge(records)[1],'rpg-coach'),actions,detail);
+  card.append(element('h3',name),source,plate,metrics,bar,GymRPGUI.card(profile.player,records),actions,detail);
   byId('overview').append(card);
 }
 }
@@ -1332,9 +1339,6 @@ byId('expand-members').onclick=()=>{profiles.forEach(p=>expandedMembers.add(p.pl
 byId('collapse-members').onclick=()=>{expandedMembers.clear();byId('overview').querySelectorAll('details.member-details').forEach(d=>d.open=false);};
 for(const [id,high] of [['user-win-high',true],['user-win-low',false]]){
   byId(id).onclick=()=>{userWinHigh=high;renderOverview();};
-}
-for(const [id,sort] of [['champ-win-high','light'],['champ-win-low','heavy']]){
-  byId(id).onclick=()=>{byId('weight-sort').value=sort;resetPage();};
 }
 setupChampionSearch('global-champion','global-champion-list',()=>Object.keys(allChampionData),name=>openChampion(name));
 setupChampionSearch('champion-search','champion-options',()=>championChoices,name=>{
@@ -1356,7 +1360,6 @@ byId('global-champion-form').onsubmit=event=>{
   byId('global-champion-status').textContent=name?'':'자동완성 목록에서 챔피언을 선택하세요.';
   if(name)openChampion(name);
 };
-byId('open-find').onclick=()=>{byId('find').open=true;byId('account').focus();};
 for(const [id,tab] of [['tab-summary','summary'],['tab-training','training'],['tab-notices','notices']])byId(id).onclick=()=>showMainTab(tab);
 byId('brand-home').onclick=e=>{e.preventDefault();gotoAnalysis(accountMode);resetPage();};
 
@@ -1404,10 +1407,10 @@ window.addEventListener('message',event=>{
   if(!supportedExtensions.has(event.data.version))return;
   extensionVerified=true;connectedExtension=event.data.version;
   if(!adminUnlocked)return;
-  byId('extension-status').textContent='웹 1.7.10 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+  byId('extension-status').textContent='웹 1.7.13 · 연결된 확장 프로그램 '+event.data.version+' ✓';
 });
 window.postMessage({type:'mayhem-refresh-probe',id:probeId},location.origin==='null'?'*':location.origin);
-setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.7.10 · 확장 프로그램 1.4.3 미확인 (설치/새로고침 필요)';},2500);
+setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.7.13 · 확장 프로그램 1.4.3 미확인 (설치/새로고침 필요)';},2500);
 function finishRefresh(message){
   clearTimeout(refreshTimer);
   requestId='';
@@ -1502,7 +1505,7 @@ window.addEventListener('message',event=>{
   if(event.data.type==='mayhem-refresh-ready'){
     if(refreshReady)return;
     refreshReady=true;extensionVerified=true;connectedExtension=event.data.version;
-    byId('extension-status').textContent='웹 1.7.10 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+    byId('extension-status').textContent='웹 1.7.13 · 연결된 확장 프로그램 '+event.data.version+' ✓';
     clearTimeout(refreshTimer);
     activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · PlayARAM.gg에서 갱신 및 조회 중…'+(event.data.version?' (v'+event.data.version+')':'');
     refreshTimer=setTimeout(()=>{if(batch.partial){batch.ok++;batch.warnings.push(target+' 우선 반영 유지 · 추가 수집 시간 초과');}else batch.errors.push(target+' (갱신 시간 초과)');nextRefresh();},240000);

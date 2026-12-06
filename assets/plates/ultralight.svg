@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="ALLOY 200 weight plate"><defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b1d6db"/><stop offset=".42" stop-color="#466b77"/><stop offset="1" stop-color="#10161c"/></linearGradient>
+    <radialGradient id="face" cx=".32" cy=".2" r=".95"><stop stop-color="#b1d6db"/><stop offset=".38" stop-color="#466b77"/><stop offset=".72" stop-color="#b1d6db"/><stop offset="1" stop-color="#466b77"/></radialGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e0e6e9"/><stop offset=".3" stop-color="#64727a"/><stop offset=".65" stop-color="#2a333b"/><stop offset="1" stop-color="#cbd5dc"/></linearGradient>
+    <pattern id="texture" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 2h2m3 3h1M2 7h1" stroke="#fff" stroke-opacity=".07" stroke-width=".7"/><path d="M4 0h1M0 5h2" stroke="#000" stroke-opacity=".19" stroke-width=".8"/></pattern>
+    <mask id="hole"><rect width="256" height="256" fill="white"/><ellipse cx="128" cy="113" rx="16" ry="13" fill="black"/></mask></defs>
+    <ellipse cx="128" cy="195.9" rx="64.7" ry="8" fill="#000" opacity=".27"/>
+    <g><ellipse cx="128" cy="120" rx="83" ry="68.89" fill="url(#edge)" stroke="#10161d" stroke-width="2"/>
+    <path d="M45 113v7A83 68.89 0 0 0 211 120V113Z" fill="url(#edge)"/><path d="M45 114 A83 68.89 0 0 0 211 114" fill="none" stroke="#0a1015" stroke-opacity=".28" stroke-width="1.4"/><path d="M45 118 A83 68.89 0 0 0 211 118" fill="none" stroke="#0a1015" stroke-opacity=".28" stroke-width="1.4"/>
+    <ellipse cx="128" cy="113" rx="83" ry="68.89" fill="url(#face)" stroke="#b1d6db" stroke-width="3"/>
+    <ellipse cx="128" cy="113" rx="78" ry="64.74" fill="none" stroke="#0d141b" stroke-width="2"/>
+    <ellipse cx="128" cy="113" rx="73" ry="60.59" fill="url(#texture)" stroke="#d1f3f4" stroke-opacity=".5" stroke-width="1.5"/>
+    <ellipse cx="128" cy="113" rx="61" ry="50.63" fill="#466b77" fill-opacity=".55" stroke="#101820" stroke-width="2"/><ellipse cx="199.00" cy="113.00" rx="3.8" ry="3.1" fill="#466b77" stroke="#d1f3f4" stroke-opacity=".48" stroke-width="1"/><ellipse cx="149.94" cy="169.05" rx="3.8" ry="3.1" fill="#466b77" stroke="#d1f3f4" stroke-opacity=".48" stroke-width="1"/><ellipse cx="70.56" cy="147.64" rx="3.8" ry="3.1" fill="#466b77" stroke="#d1f3f4" stroke-opacity=".48" stroke-width="1"/><ellipse cx="70.56" cy="78.36" rx="3.8" ry="3.1" fill="#466b77" stroke="#d1f3f4" stroke-opacity=".48" stroke-width="1"/><ellipse cx="149.94" cy="56.95" rx="3.8" ry="3.1" fill="#466b77" stroke="#d1f3f4" stroke-opacity=".48" stroke-width="1"/>
+    <ellipse cx="128" cy="113" rx="25" ry="21" fill="url(#steel)" stroke="#111820" stroke-width="2"/>
+    <ellipse cx="128" cy="113" rx="17" ry="14" fill="#0a1018" stroke="#b9c7ce" stroke-width="1.5"/>
+    <path d="M83 70Q128 55 173 70" fill="none" stroke="#d1f3f4" stroke-opacity=".45" stroke-width="1.4"/>
+    <text x="128" y="86" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="900" letter-spacing="2" fill="#d1f3f4">MAYHEM</text>
+    <text x="128" y="151" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="bold" letter-spacing=".8" fill="#d1f3f4">ALLOY 200</text>
+    <path d="M58 105 A70 58.10 0 0 1 198 105" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2.2" stroke-linecap="round"/></g></svg>

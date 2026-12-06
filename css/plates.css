@@ -1,0 +1,28 @@
+/* Metallic weight plate art — local SVG assets, responsive across all views. */
+.plate-art{display:block;object-fit:contain;max-width:100%;height:auto;aspect-ratio:1;flex-shrink:0}
+.plate-visual{display:block;position:relative;isolation:isolate;min-width:0;aspect-ratio:1;flex-shrink:0}
+.plate-visual>.plate-art{width:100%;height:100%}
+.plate-actual-weight{position:absolute;left:50%;top:64%;transform:translateX(-50%);font-size:clamp(.64rem,.95vw,.95rem);font-weight:900;color:#f3f6f8;white-space:nowrap;line-height:1.2;font-variant-numeric:tabular-nums;background:#0c141d;border:1px solid #82919c;border-radius:.25rem;padding:.1em .32em;box-shadow:0 2px 4px #0008}
+#players .account-rank-row{grid-template-columns:1.45rem 54px minmax(0,1fr) auto;gap:.22rem .4rem;min-height:86px;align-items:center}
+#players .rank-number{grid-column:1;grid-row:1;min-height:1.45rem;border-width:1px;font-size:.78rem}
+#players .rank-plate-art{grid-column:2;grid-row:1;width:54px;filter:drop-shadow(0 3px 3px #0008)}
+#players .rank-name{grid-column:3;grid-row:1;font-size:.88rem}
+#players .rank-weight{grid-column:4;grid-row:1;font-size:.93rem}
+#players .rank-joke{grid-column:2/-1;grid-row:2}
+.heavy-spotlight{grid-template-columns:clamp(84px,12vw,140px) minmax(0,1fr) auto;column-gap:.7rem;row-gap:.2rem}
+.spot-plate-art{grid-column:1;grid-row:1/4;width:100%}
+.spot-kicker{grid-column:2/-1;grid-row:1}.spot-name{grid-column:2;grid-row:2}.spot-weight{grid-column:3;grid-row:2}.spot-joke{grid-column:2/-1;grid-row:3;overflow-wrap:anywhere}
+.plate-display{grid-template-columns:clamp(108px,14vw,152px) minmax(0,1fr);background:radial-gradient(ellipse at 20% 50%,#263744,#0b1521 70%);gap:.65rem}
+.member-plate-art{width:100%;filter:drop-shadow(0 5px 5px #0008)}
+.weight-badge .weight-mark{width:1.8rem;height:1.8rem;border:none;background:none;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.weight-mark:before,.weight-mark:after{display:none!important}.weight-plate-art{width:100%;height:100%}
+.rpg-level .forge-plate-art{width:48px;height:48px;object-fit:contain}
+.plate-catalog{margin:.65rem 0;padding:.65rem;border:1px solid #40515c;border-radius:.6rem;background:#14232f;min-width:0}
+.plate-catalog summary{cursor:pointer;font-weight:700;color:#b0e9dc;padding:.3rem;min-height:44px;display:list-item;align-content:center}
+.plate-catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:.5rem;margin-top:.5rem}
+.plate-catalog-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.2rem;padding:.5rem;background:#0d1924;border:1px solid #3b505c;border-radius:.5rem;min-width:0}
+.plate-catalog-card .plate-art{width:min(100%,128px)}.plate-catalog-card strong{font-size:.83rem;overflow-wrap:anywhere}.plate-catalog-card small{font-size:.72rem;color:#b3c5cf;overflow-wrap:anywhere}
+@media(max-width:1100px) and (min-width:901px){#players .account-rank-row{grid-template-columns:1.25rem 42px minmax(0,1fr);gap:.18rem .35rem}#players .rank-plate-art{width:42px;grid-row:1/3}#players .rank-weight{grid-column:3;grid-row:2}#players .rank-joke{grid-row:3}}
+@media(max-width:680px){#players .account-rank-row{grid-template-columns:1.3rem 54px minmax(0,1fr) auto;min-height:82px}.heavy-spotlight{grid-template-columns:90px minmax(0,1fr) auto}.plate-display{grid-template-columns:110px minmax(0,1fr)}.plate-actual-weight{font-size:.75rem}.plate-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){#players .account-rank-row{grid-template-columns:1.2rem 44px minmax(0,1fr);gap:.2rem .35rem}#players .rank-plate-art{width:44px;grid-row:1/3}#players .rank-weight{grid-column:3;grid-row:2}#players .rank-joke{grid-row:3}.heavy-spotlight{grid-template-columns:76px minmax(0,1fr)}.spot-kicker{grid-column:2;grid-row:1}.spot-name{grid-column:2;grid-row:2}.spot-weight{grid-column:2;grid-row:3}.spot-joke{grid-column:1/-1;grid-row:4}.plate-display{grid-template-columns:92px minmax(0,1fr)}.plate-actual-weight{font-size:.65rem}}
+.weight-badge .weight-mark,.weight-badge.weight-plate .weight-mark,.weight-badge.weight-feather .weight-mark{background:none!important;flex:0 0 1.8rem}

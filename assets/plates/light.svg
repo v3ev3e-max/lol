@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="LIGHT STEEL weight plate"><defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7aa8c9"/><stop offset=".42" stop-color="#304c6b"/><stop offset="1" stop-color="#10161c"/></linearGradient>
+    <radialGradient id="face" cx=".32" cy=".2" r=".95"><stop stop-color="#7aa8c9"/><stop offset=".38" stop-color="#304c6b"/><stop offset=".72" stop-color="#7aa8c9"/><stop offset="1" stop-color="#304c6b"/></radialGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e0e6e9"/><stop offset=".3" stop-color="#64727a"/><stop offset=".65" stop-color="#2a333b"/><stop offset="1" stop-color="#cbd5dc"/></linearGradient>
+    <pattern id="texture" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 2h2m3 3h1M2 7h1" stroke="#fff" stroke-opacity=".07" stroke-width=".7"/><path d="M4 0h1M0 5h2" stroke="#000" stroke-opacity=".19" stroke-width=".8"/></pattern>
+    <mask id="hole"><rect width="256" height="256" fill="white"/><ellipse cx="128" cy="113" rx="16" ry="13" fill="black"/></mask></defs>
+    <ellipse cx="128" cy="208.4" rx="71.8" ry="8" fill="#000" opacity=".27"/>
+    <g><ellipse cx="128" cy="125" rx="92" ry="76.36" fill="url(#edge)" stroke="#10161d" stroke-width="2"/>
+    <path d="M36 113v12A92 76.36 0 0 0 220 125V113Z" fill="url(#edge)"/><path d="M36 114 A92 76.36 0 0 0 220 114" fill="none" stroke="#0a1015" stroke-opacity=".28" stroke-width="1.4"/><path d="M36 118 A92 76.36 0 0 0 220 118" fill="none" stroke="#0a1015" stroke-opacity=".28" stroke-width="1.4"/><path d="M36 122 A92 76.36 0 0 0 220 122" fill="none" stroke="#0a1015" stroke-opacity=".28" stroke-width="1.4"/>
+    <ellipse cx="128" cy="113" rx="92" ry="76.36" fill="url(#face)" stroke="#7aa8c9" stroke-width="3"/>
+    <ellipse cx="128" cy="113" rx="87" ry="72.21" fill="none" stroke="#0d141b" stroke-width="2"/>
+    <ellipse cx="128" cy="113" rx="82" ry="68.06" fill="url(#texture)" stroke="#b6ddf5" stroke-opacity=".5" stroke-width="1.5"/>
+    <ellipse cx="128" cy="113" rx="70" ry="58.10" fill="#304c6b" fill-opacity=".55" stroke="#101820" stroke-width="2"/><ellipse cx="208.00" cy="113.00" rx="3.8" ry="3.1" fill="#304c6b" stroke="#b6ddf5" stroke-opacity=".48" stroke-width="1"/><ellipse cx="177.88" cy="164.91" rx="3.8" ry="3.1" fill="#304c6b" stroke="#b6ddf5" stroke-opacity=".48" stroke-width="1"/><ellipse cx="110.20" cy="177.74" rx="3.8" ry="3.1" fill="#304c6b" stroke="#b6ddf5" stroke-opacity=".48" stroke-width="1"/><ellipse cx="55.92" cy="141.81" rx="3.8" ry="3.1" fill="#304c6b" stroke="#b6ddf5" stroke-opacity=".48" stroke-width="1"/><ellipse cx="55.92" cy="84.19" rx="3.8" ry="3.1" fill="#304c6b" stroke="#b6ddf5" stroke-opacity=".48" stroke-width="1"/><ellipse cx="110.20" cy="48.26" rx="3.8" ry="3.1" fill="#304c6b" stroke="#b6ddf5" stroke-opacity=".48" stroke-width="1"/><ellipse cx="177.88" cy="61.09" rx="3.8" ry="3.1" fill="#304c6b" stroke="#b6ddf5" stroke-opacity=".48" stroke-width="1"/>
+    <ellipse cx="128" cy="113" rx="25" ry="21" fill="url(#steel)" stroke="#111820" stroke-width="2"/>
+    <ellipse cx="128" cy="113" rx="17" ry="14" fill="#0a1018" stroke="#b9c7ce" stroke-width="1.5"/>
+    <path d="M83 70Q128 55 173 70" fill="none" stroke="#b6ddf5" stroke-opacity=".45" stroke-width="1.4"/>
+    <text x="128" y="86" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="900" letter-spacing="2" fill="#b6ddf5">MAYHEM</text>
+    <text x="128" y="151" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="bold" letter-spacing=".8" fill="#b6ddf5">LIGHT STEEL</text>
+    <path d="M49 105 A79 65.57 0 0 1 207 105" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2.2" stroke-linecap="round"/></g></svg>

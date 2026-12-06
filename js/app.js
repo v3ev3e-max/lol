@@ -1,9 +1,11 @@
-
+let adminUnlocked=false;
 const recipes={"1001":{"name":"장화","from":[]},"1004":{"name":"요정의 부적","from":[]},"1006":{"name":"원기 회복의 구슬","from":[]},"1011":{"name":"거인의 허리띠","from":["1028"]},"1018":{"name":"민첩성의 망토","from":[]},"1026":{"name":"방출의 마법봉","from":[]},"1027":{"name":"사파이어 수정","from":[]},"1028":{"name":"루비 수정","from":[]},"1029":{"name":"천 갑옷","from":[]},"1031":{"name":"쇠사슬 조끼","from":["1029"]},"1033":{"name":"마법무효화의 망토","from":[]},"1036":{"name":"롱소드","from":[]},"1037":{"name":"곡괭이","from":[]},"1038":{"name":"B.F. 대검","from":[]},"1042":{"name":"단검","from":[]},"1043":{"name":"곡궁","from":["1042"]},"1052":{"name":"증폭의 고서","from":[]},"1053":{"name":"흡혈의 낫","from":["1036"]},"1057":{"name":"음전자 망토","from":["1033"]},"1058":{"name":"쓸데없이 큰 지팡이","from":[]},"2003":{"name":"체력 물약","from":[]},"2019":{"name":"강철 인장","from":["1029","1036","1029"]},"2020":{"name":"야수화","from":["2022","1037"]},"2021":{"name":"땅굴 채굴기","from":["1036","1028"]},"2022":{"name":"빛나는 티끌","from":[]},"2031":{"name":"충전형 물약","from":[]},"2051":{"name":"수호자의 뿔피리","from":[]},"2065":{"name":"슈렐리아의 군가","from":["3113","4642"]},"2420":{"name":"추적자의 팔목 보호대","from":["1052","1029","1052"]},"2421":{"name":"부서진 팔목 보호대","from":["1052","1029","1052"]},"2501":{"name":"지배자의 피갑옷","from":["2021","2021"]},"2502":{"name":"끝없는 절망","from":["1031","3067","1028"]},"2503":{"name":"어둠불꽃 횃불","from":["3802","2508"]},"2504":{"name":"케이닉 루컨","from":["3211","1057"]},"2508":{"name":"운명의 재","from":["1052"]},"2510":{"name":"황혼과 새벽","from":["3057","1026","3067","1042"]},"2512":{"name":"악마사냥꾼의 화살","from":["3086","3144"]},"2517":{"name":"끝없는 갈망","from":["3133","1037","1036"]},"2522":{"name":"실체화 장비","from":["3802","1026"]},"2523":{"name":"마법광학 장치 C44","from":["1037","6670","1036"]},"2526":{"name":"속삭이는 머리띠","from":["3114","1028","3070"]},"2530":{"name":"악곡의 왕관","from":[]},"3003":{"name":"대천사의 지팡이","from":["3070","3802","3108"]},"3006":{"name":"광전사의 군화","from":["1001","1042","1042"]},"3008":{"name":"탐욕의 군화","from":["1001"]},"3009":{"name":"신속의 장화","from":["1001"]},"3020":{"name":"마법사의 신발","from":["1001"]},"3024":{"name":"얼음 방패","from":["1029","1027","2022"]},"3031":{"name":"무한의 대검","from":["1038","1037","1018"]},"3032":{"name":"윤 탈 야생화살","from":["1038","3144","1036"]},"3033":{"name":"필멸자의 운명","from":["3123","3035","1018"]},"3035":{"name":"최후의 속삭임","from":["1036","1036"]},"3036":{"name":"도미닉 경의 인사","from":["3035","6670"]},"3040":{"name":"대천사의 포옹","from":[]},"3042":{"name":"무라마나","from":[]},"3044":{"name":"탐식의 망치","from":["1028","1036"]},"3046":{"name":"유령 무희","from":["1042","3086","1042"]},"3047":{"name":"판금 장화","from":["1001","1029"]},"3050":{"name":"지크의 융합","from":["3067","1029","1033"]},"3051":{"name":"온기가 필요한 자의 도끼","from":["1036","1042","1036"]},"3053":{"name":"스테락의 도전","from":["1037","2021","1028"]},"3057":{"name":"광휘의 검","from":["2022"]},"3065":{"name":"정령의 형상","from":["3211","3067"]},"3066":{"name":"비상의 월갑","from":["1028"]},"3067":{"name":"점화석","from":["1028","2022"]},"3068":{"name":"태양불꽃 방패","from":["6660","1031","1028"]},"3070":{"name":"여신의 눈물","from":[]},"3071":{"name":"칠흑의 양날 도끼","from":["3044","3067","1037"]},"3072":{"name":"피바라기","from":["1038","1037","1053"]},"3073":{"name":"실험적 마공학판","from":["2021","1042","3044"]},"3074":{"name":"굶주린 히드라","from":["3077","1053","3133"]},"3075":{"name":"가시 갑옷","from":["3076","1031","1028"]},"3076":{"name":"덤불 조끼","from":["1029","1029"]},"3077":{"name":"티아맷","from":["1036","1036"]},"3078":{"name":"삼위일체","from":["3057","3044","3051"]},"3082":{"name":"파수꾼의 갑옷","from":["1029","1029"]},"3083":{"name":"워모그의 갑옷","from":["1011","1011","3801"]},"3084":{"name":"강철심장","from":["1011","3801","1011"]},"3085":{"name":"루난의 허리케인","from":["3086","3144"]},"3086":{"name":"열정의 검","from":["1018","1042"]},"3087":{"name":"스태틱의 단검","from":["3144","3113","1037"]},"3089":{"name":"라바돈의 죽음모자","from":["1058","1058"]},"3091":{"name":"마법사의 최후","from":["1043","1057","1043"]},"3094":{"name":"고속 연사포","from":["3086","3144"]},"3095":{"name":"폭풍갈퀴","from":["1038","1018","3144"]},"3100":{"name":"리치베인","from":["3057","3113","1026"]},"3102":{"name":"밴시의 장막","from":["1058","4632"]},"3107":{"name":"구원","from":["3108","3114"]},"3108":{"name":"악마의 마법서","from":["1052","2022"]},"3110":{"name":"얼어붙은 심장","from":["3082","3024"]},"3111":{"name":"헤르메스의 발걸음","from":["1001","1033"]},"3113":{"name":"에테르 환영","from":["1052"]},"3114":{"name":"금지된 우상","from":["1004"]},"3115":{"name":"내셔의 이빨","from":["1043","1026","3108"]},"3116":{"name":"라일라이의 수정홀","from":["1026","1011","1052"]},"3118":{"name":"악의","from":["3802","1026"]},"3119":{"name":"혹한의 손길","from":["3070","1011","3067"]},"3121":{"name":"종말의 겨울","from":[]},"3123":{"name":"처형인의 대검","from":["1036"]},"3124":{"name":"구인수의 격노검","from":["1052","1043","1037"]},"3133":{"name":"콜필드의 전투 망치","from":["1036","2022","1036"]},"3134":{"name":"톱날 단검","from":["1036","1036"]},"3135":{"name":"공허의 지팡이","from":["4630","1026"]},"3137":{"name":"무덤꽃","from":["4630","3108","3108"]},"3139":{"name":"헤르메스의 시미터","from":["3140","1037","1053"]},"3140":{"name":"수은 장식띠","from":["1033"]},"3142":{"name":"요우무의 유령검","from":["3134","6690","1036"]},"3143":{"name":"란두인의 예언","from":["3082","1011"]},"3144":{"name":"정찰병의 새총","from":["1042","1042"]},"3145":{"name":"마법공학 교류 발전기","from":["1052","1052"]},"3146":{"name":"마법공학 총검","from":["1053","3145","1052"]},"3147":{"name":"기괴한 가면","from":["1052","1028"]},"3152":{"name":"마법공학 로켓 벨트","from":["3145","3067","1028"]},"3153":{"name":"몰락한 왕의 검","from":["1053","1043","1037"]},"3155":{"name":"주문포식자","from":["1036","1033","1036"]},"3156":{"name":"맬모셔스의 아귀","from":["3155","3133"]},"3157":{"name":"존야의 모래시계","from":["1058","2420"]},"3158":{"name":"명석함의 아이오니아 장화","from":["1001","2022"]},"3161":{"name":"쇼진의 창","from":["1037","2021","1028"]},"3165":{"name":"모렐로노미콘","from":["3916","1026","3067"]},"3177":{"name":"수호자의 검","from":[]},"3211":{"name":"망령의 두건","from":["1028","1033","1006"]},"3222":{"name":"미카엘의 축복","from":["3067","3114"]},"3302":{"name":"경계","from":["3051","1043"]},"3504":{"name":"불타는 향로","from":["3113","3114"]},"3508":{"name":"정수 약탈자","from":["3057","3133","1018"]},"3748":{"name":"거대한 히드라","from":["3077","2021","1011"]},"3801":{"name":"수정 팔 보호구","from":["1028","1006"]},"3802":{"name":"사라진 양피지","from":["1052","1027","2022"]},"3803":{"name":"억겁의 카탈리스트","from":["1028","1028","1027"]},"3814":{"name":"밤의 끝자락","from":["3134","2021"]},"3916":{"name":"망각의 구","from":["1052"]},"4005":{"name":"제국의 명령","from":["1052","4642","1052"]},"4401":{"name":"대자연의 힘","from":["1057","1028","3066"]},"4628":{"name":"지평선의 초점","from":["3108","3108","1052"]},"4629":{"name":"우주의 추진력","from":["3067","3113","3108"]},"4630":{"name":"역병의 보석","from":["1052"]},"4632":{"name":"신록의 장벽","from":["1052","1033","1052"]},"4633":{"name":"균열 생성기","from":["3147","3108"]},"4642":{"name":"밴들유리 거울","from":["1004","1052","2022"]},"4645":{"name":"그림자불꽃","from":["3145","1058"]},"4646":{"name":"폭풍 쇄도","from":["3145","3113"]},"6333":{"name":"죽음의 무도","from":["2019","1037","3133"]},"6610":{"name":"갈라진 하늘","from":["2021","3133"]},"6617":{"name":"월석 재생기","from":["3067","4642"]},"6620":{"name":"헬리아의 메아리","from":["3067","4642"]},"6621":{"name":"새벽심장","from":["1026","3114","3114"]},"6631":{"name":"발걸음 분쇄기","from":["3077","3044","1042"]},"6653":{"name":"리안드리의 고통","from":["3147","2508"]},"6655":{"name":"루덴의 메아리","from":["3802","3145"]},"6657":{"name":"영겁의 지팡이","from":["1026","3803"]},"6660":{"name":"바미의 불씨","from":["1028","2022"]},"6664":{"name":"공허한 광휘","from":["6660","3211"]},"6665":{"name":"해신 작쇼","from":["1011","1031","1057"]},"6670":{"name":"절정의 화살","from":["1036","1018"]},"6672":{"name":"크라켄 학살자","from":["6690","3051","1043"]},"6675":{"name":"나보리 명멸검","from":["1042","3086","1042"]},"6676":{"name":"징수의 총","from":["1037","3134","1018"]},"6690":{"name":"꽁지깃","from":["1036"]},"6692":{"name":"월식","from":["3133","1037","1036"]},"6694":{"name":"세릴다의 원한","from":["3133","3035"]},"6695":{"name":"독사의 송곳니","from":["3134","1037"]},"6696":{"name":"원칙의 원형낫","from":["2020","3133"]},"6699":{"name":"벼락폭풍검","from":["2020","1036","1036"]},"8010":{"name":"핏빛 저주","from":["3147","3108"]},"8020":{"name":"심연의 가면","from":["3067","1057"]},"123430":{"name":"파멸의식 고서","from":["1018","3113","3108"]},"124011":{"name":"꽃피는 새벽의 검","from":["3114","1052","3067"]},"126697":{"name":"오만","from":["3134","3133"]},"223069":{"name":"공허의 불길","from":[]},"226668":{"name":"궁극의 히드라","from":[]},"228002":{"name":"우글렛의 마녀 모자","from":[]},"994403":{"name":"황금 뒤집개","from":[]}};
 const championFiles={"1":"Annie.png","2":"Olaf.png","3":"Galio.png","4":"TwistedFate.png","5":"XinZhao.png","6":"Urgot.png","7":"Leblanc.png","8":"Vladimir.png","9":"Fiddlesticks.png","10":"Kayle.png","11":"MasterYi.png","12":"Alistar.png","13":"Ryze.png","14":"Sion.png","15":"Sivir.png","16":"Soraka.png","17":"Teemo.png","18":"Tristana.png","19":"Warwick.png","20":"Nunu.png","21":"MissFortune.png","22":"Ashe.png","23":"Tryndamere.png","24":"Jax.png","25":"Morgana.png","26":"Zilean.png","27":"Singed.png","28":"Evelynn.png","29":"Twitch.png","30":"Karthus.png","31":"Chogath.png","32":"Amumu.png","33":"Rammus.png","34":"Anivia.png","35":"Shaco.png","36":"DrMundo.png","37":"Sona.png","38":"Kassadin.png","39":"Irelia.png","40":"Janna.png","41":"Gangplank.png","42":"Corki.png","43":"Karma.png","44":"Taric.png","45":"Veigar.png","48":"Trundle.png","50":"Swain.png","51":"Caitlyn.png","53":"Blitzcrank.png","54":"Malphite.png","55":"Katarina.png","56":"Nocturne.png","57":"Maokai.png","58":"Renekton.png","59":"JarvanIV.png","60":"Elise.png","61":"Orianna.png","62":"MonkeyKing.png","63":"Brand.png","64":"LeeSin.png","67":"Vayne.png","68":"Rumble.png","69":"Cassiopeia.png","72":"Skarner.png","74":"Heimerdinger.png","75":"Nasus.png","76":"Nidalee.png","77":"Udyr.png","78":"Poppy.png","79":"Gragas.png","80":"Pantheon.png","81":"Ezreal.png","82":"Mordekaiser.png","83":"Yorick.png","84":"Akali.png","85":"Kennen.png","86":"Garen.png","89":"Leona.png","90":"Malzahar.png","91":"Talon.png","92":"Riven.png","96":"KogMaw.png","98":"Shen.png","99":"Lux.png","101":"Xerath.png","102":"Shyvana.png","103":"Ahri.png","104":"Graves.png","105":"Fizz.png","106":"Volibear.png","107":"Rengar.png","110":"Varus.png","111":"Nautilus.png","112":"Viktor.png","113":"Sejuani.png","114":"Fiora.png","115":"Ziggs.png","117":"Lulu.png","119":"Draven.png","120":"Hecarim.png","121":"Khazix.png","122":"Darius.png","126":"Jayce.png","127":"Lissandra.png","131":"Diana.png","133":"Quinn.png","134":"Syndra.png","136":"AurelionSol.png","141":"Kayn.png","142":"Zoe.png","143":"Zyra.png","145":"Kaisa.png","147":"Seraphine.png","150":"Gnar.png","154":"Zac.png","157":"Yasuo.png","161":"Velkoz.png","163":"Taliyah.png","164":"Camille.png","166":"Akshan.png","200":"Belveth.png","201":"Braum.png","202":"Jhin.png","203":"Kindred.png","221":"Zeri.png","222":"Jinx.png","223":"TahmKench.png","233":"Briar.png","234":"Viego.png","235":"Senna.png","236":"Lucian.png","238":"Zed.png","240":"Kled.png","245":"Ekko.png","246":"Qiyana.png","254":"Vi.png","266":"Aatrox.png","267":"Nami.png","268":"Azir.png","350":"Yuumi.png","360":"Samira.png","412":"Thresh.png","420":"Illaoi.png","421":"RekSai.png","427":"Ivern.png","429":"Kalista.png","432":"Bard.png","497":"Rakan.png","498":"Xayah.png","516":"Ornn.png","517":"Sylas.png","518":"Neeko.png","523":"Aphelios.png","526":"Rell.png","555":"Pyke.png","711":"Vex.png","777":"Yone.png","799":"Ambessa.png","800":"Mel.png","804":"Yunara.png","805":"Locke.png","875":"Sett.png","876":"Lillia.png","887":"Gwen.png","888":"Renata.png","893":"Aurora.png","895":"Nilah.png","897":"KSante.png","901":"Smolder.png","902":"Milio.png","904":"Zaahen.png","910":"Hwei.png","950":"Naafiri.png"};
 const defaultNames=profiles.map(profile=>profile.player);
 const byId=id=>document.getElementById(id);
-const names=[...defaultNames];
+const accountKey='mayhem-four-accounts-v1';
+let extraAccounts=[];
+const names=[...new Map([...extraAccounts,...defaultNames].map(name=>[name.normalize('NFC').toLocaleLowerCase(),name])).values()];
 const accountIdentity=value=>value.normalize('NFC').toLocaleLowerCase();
 function findAccount(value){
   const exact=names.find(name=>accountIdentity(name)===accountIdentity(value));
@@ -65,6 +67,15 @@ byId('accounts').onsubmit=event=>{
   if(!value){status.textContent='플레이어 이름을 입력하세요.';return;}
   const existing=findAccount(value);
   const id=value.match(/^([^#,|]+)#([\p{L}\p{N}]{3,5})$/u);
+  if(event.submitter?.id==='register'){
+    if(!adminUnlocked)return;
+    if(!existing&&!id){status.textContent='태그가 포함된 Riot ID를 입력하세요. 예시 이름#KR1';return;}
+    const target=existing||value;
+    field.value=target;
+    status.textContent=target+' 전적을 갱신한 뒤 표시합니다.';
+    startRefresh([target],status);
+    return;
+  }
   if(existing&&profiles.some(p=>accountIdentity(p.player)===accountIdentity(existing))){
     selectPlayer(existing);
     gotoAnalysis('profile-guide');
@@ -73,13 +84,13 @@ byId('accounts').onsubmit=event=>{
     render();
     return;
   }
-
+  if(id&&adminUnlocked){startRefresh([existing||value],status);return;}
   const suggestions=names.filter(name=>accountIdentity(name.split('#')[0]).includes(accountIdentity(value)));
   if(suggestions.length){
     status.textContent='등록된 계정 '+suggestions.join(', ')+'을 찾았습니다. 선택 기록에서 계정을 고르세요.';
     return;
   }
-  status.textContent='등록되지 않은 계정입니다. 관리자에게 추가를 요청하세요.';
+  status.textContent='등록된 계정이 없습니다. 관리자에게 계정 추가를 요청하세요.';
 };
 
 function augmentSets(values,size,offset=0,chosen=[]){
@@ -792,6 +803,8 @@ function showMainTab(tab){
   activeMainTab=tab;
   const analysis=tab==='account'||tab==='guide';
   byId('account-dock').hidden=!analysis;
+  byId('heavy-spotlight').hidden=tab!=='account';
+  byId('account-ranking').hidden=!analysis;
   byId('analysis-hero').hidden=!analysis;
   byId('explore').hidden=!analysis;
   byId('summary').hidden=tab!=='summary';
@@ -1162,18 +1175,34 @@ function trainingWeight(records){return records.length?1000*records.filter(g=>!g
 function trainingOrder(records){return [...records].sort((a,b)=>String(b.id).length-String(a.id).length||String(b.id).localeCompare(String(a.id)));}
 function trainingBadge(records){
   const w=trainingWeight(records);
-  if(w===null)return ['측정 대기','전적이 들어오면 원판을 계산합니다.'];
+  if(records.length<10)return ['측정 대기','10경기부터 현재 중량 칭호를 계산합니다.'];
+  if(w>=800)return ['철강공장 회원','원판 배송은 화물열차로!'];
+  if(w>=700)return ['지게차 호출반','랙이 먼저 퇴근하고 싶다고 합니다.'];
   if(w>=650)return ['원판 과적반','랙이 먼저 퇴근하고 싶다고 합니다. 다음 세트는 가볍게!'];
   if(w>=550)return ['원판 운반 담당','헬스장 원판 재고를 혼자 책임지는 중입니다.'];
-  if(w>500)return ['중량 증량반','바벨이 살짝 무거워졌습니다. 역전을 노려보세요.'];
+  if(w>500)return ['중량 경계반','패배 원판이 승리 원판보다 조금 많습니다.'];
   if(w===500)return ['균형의 장인','승패 원판을 양쪽에 정확히 맞췄습니다.'];
+  if(w<=200)return ['무중력 특급','승리 원판을 가볍게 들어 올립니다.'];
   if(w<=350)return ['깃털 특급','원판을 빼고도 승리를 들어 올립니다.'];
-  return ['감량 성공반','승리로 원판을 하나씩 내려놓는 중입니다.'];
+  return ['경량 우세반','승리 원판이 패배 원판보다 많습니다.'];
+}
+function recentForm(records){
+  const sorted=trainingOrder(records),recent=sorted.slice(0,10),losses=recent.filter(g=>!g.win).length;
+  let streak=0;for(const g of sorted){if(g.win!==sorted[0].win)break;streak++;}
+  const picks=new Map();for(const g of sorted)picks.set(g.champion,(picks.get(g.champion)||0)+1);
+  const main=[...picks].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ko'))[0];
+  return {losses,streak,lossStreak:sorted[0]?.win===false?streak:0,latestLoss:sorted[0]?.win===false?1:0,main:main?.[0],mainCount:main?.[1]||0,latest:sorted[0]?.champion||'',win:sorted[0]?.win};
+}
+function personalTrainingBadge(records){
+  const [base,joke]=trainingBadge(records);if(records.length<10)return [base,joke];
+  const f=recentForm(records),form=f.losses>=7?'원판 과부하':f.losses>=5?'추가 원판':f.losses<=2?'무중력 질주':'원판 회수';
+  const main=f.main||f.latest||'챔피언';
+  return [main+' '+form+' · '+base,joke+' 최근 10경기 '+f.losses+'패 · 현재 '+f.streak+(f.win?'연승':'연패')+' · '+main+' '+f.mainCount+'회.'];
 }
 function trainingCard(records){
   const sorted=trainingOrder(records),recent=sorted.slice(0,10),previous=sorted.slice(10,20);
   const box=element('div','','training-note');
-  const [title,quip]=trainingBadge(records);
+  const [title,quip]=personalTrainingBadge(records);
   box.append(element('span',title,'gym-title'),element('p',quip));
   const markers=element('div','','training-form');
   markers.setAttribute('aria-label','최근 10경기, 왼쪽부터 최신순');
@@ -1203,7 +1232,35 @@ function renderGymInsights(accounts){
 }
 let userWinHigh=true;
 const expandedMembers=new Set();
+function renderAccountRanking(){
+  const root=byId('players'),spot=byId('heavy-spotlight');
+  const ranked=profiles.map(p=>({name:p.player,records:p.records,w:trainingWeight(p.records),form:recentForm(p.records)})).sort((a,b)=>(b.records.length>=10)-(a.records.length>=10)||(b.w??-1)-(a.w??-1)||b.form.losses-a.form.losses||b.form.lossStreak-a.form.lossStreak||b.form.latestLoss-a.form.latestLoss||a.name.localeCompare(b.name,'ko'));
+  const eligible=ranked.filter(a=>a.records.length>=10);
+  const all=tabs.find(([n])=>!n)?.[1];
+  if(all){all.className='account-all';all.textContent='전체 계정 분석';}
+  const rows=[];
+  for(const [i,a] of ranked.entries()){
+    const button=tabs.find(([n])=>n===a.name)?.[1];if(!button)continue;
+    const measured=a.records.length>=10;
+    
+    const [title,joke]=personalTrainingBadge(a.records);
+    button.className='account-rank-row';
+    button.dataset.heavy=String(measured&&a.w>500);
+    const name=element('span',a.name,'rank-name'),weight=element('strong',measured?a.w.toFixed(1)+'t':'측정 대기','rank-weight');
+    button.replaceChildren(element('span',measured?String(i+1):'—','rank-number'),name,weight,element('small',(measured?title+' · ':'')+joke,'rank-joke'));
+    button.setAttribute('aria-label',a.name+' '+(measured?a.w.toFixed(1)+'t':'측정 대기')+' 계정 분석');
+    rows.push(button);
+  }
+  root.replaceChildren(...(all?[all]:[]),...rows);
+  byId('account-ranking-label').textContent='등록 계정 '+ranked.length+'명 · 중량 높은 순';
+  spot.replaceChildren();
+  if(eligible.length){
+    const top=eligible[0],label=top.w>500?'오늘의 원판왕':'현재 최고 중량';
+    spot.append(element('span',label,'spot-kicker'),element('strong',top.name,'spot-name'),element('b',top.w.toFixed(1)+'t','spot-weight'),element('p',personalTrainingBadge(top.records)[1],'spot-joke'));
+  }else spot.append(element('p','10경기 이상 기록이 생기면 중량 순위를 표시합니다.'));
+}
 function renderOverview(){
+  renderAccountRanking();
   for(const p of profiles)GymRPG.update(p.player,p.records);
   GymRPGUI.render(profiles);
 byId('overview').replaceChildren();
@@ -1251,11 +1308,10 @@ byId('hero-sample').textContent=50;
   detail.open=expandedMembers.has(profile.player);
   const summary=element('summary','훈련 상세');detail.append(summary,latestLabel,loadMeter(wins,records.length),trainingCard(records),element('small','최다 챔피언'),picks,element('small','최다 증강'),element('div',augment,'metric'));
   detail.addEventListener('toggle',()=>{if(detail.open)expandedMembers.add(profile.player);else expandedMembers.delete(profile.player);});
-  const kind=trainingBadge(records)[0];
   const weight=element('strong',gameLoad===null?'미집계':gameLoad.toFixed(0)+'t','member-weight');
   const metrics=element('div','','member-metrics');metrics.append(metric,weight);
   const actions=element('div','','member-actions');actions.append(open);
-  card.append(element('h3',name),source,metrics,bar,GymRPGUI.card(profile.player,records),element('span',kind,'gym-title'),element('small',GymRPGUI.quip(gameLoad??500),'rpg-coach'),actions,detail);
+  card.append(element('h3',name),source,metrics,bar,GymRPGUI.card(profile.player,records),element('small',personalTrainingBadge(records)[1],'rpg-coach'),actions,detail);
   byId('overview').append(card);
 }
 }
@@ -1320,11 +1376,159 @@ byId('pool').checked=true;
 gotoAnalysis(labSelected.size?'lab':'profile-guide');
 render();
 
-
-// GitHub Pages is read-only for visitors. The administrator publishes the data file.
-if(location.protocol==='https:'||location.protocol==='http:'){
-  fetch('./records.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('전적 파일 '+r.status);return r.json();}).then(data=>{applySnapshot(data);byId('extension-status').textContent='웹 1.7.3 · 관리자 전적 반영 · 조회 전용';}).catch(()=>{byId('extension-status').textContent='웹 1.7.3 · 게시 전적 파일 로드 실패 · 내장 기록 표시 중';});
-  fetch('./notices.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('공지 파일 로드 실패');return r.json();}).then(data=>GymNotices.set(data)).catch(()=>{document.getElementById('notice-list').append(element('p','공지 파일 로드 실패 · 내장 공지 표시 중','notice-empty'));});
+const refreshButton=byId('refresh-all');
+const refreshStatus=byId('refresh-status');
+let requestId='';
+let refreshTimer;
+let activeStatus=refreshStatus;
+let batch=null;
+let refreshReady=false;
+const expectedExtension='1.4.2';
+const probeId=globalThis.crypto?.randomUUID?.()||String(Date.now())+'-probe';
+let extensionVerified=false;
+window.addEventListener('message',event=>{
+  if(event.source!==window||event.origin!==location.origin||event.data?.type!=='mayhem-refresh-probe-result'||event.data.id!==probeId)return;
+  if(event.data.version!==expectedExtension)return;
+  extensionVerified=true;
+  if(!adminUnlocked)return;
+  byId('extension-status').textContent='웹 1.7.5 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+});
+window.postMessage({type:'mayhem-refresh-probe',id:probeId},location.origin==='null'?'*':location.origin);
+setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.7.5 · 확장 프로그램 1.4.2 미확인 (설치/새로고침 필요)';},2500);
+function finishRefresh(message){
+  clearTimeout(refreshTimer);
+  requestId='';
+  batch=null;
+  refreshReady=false;
+  refreshButton.disabled=false;
+  byId('register').disabled=false;
+  byId('lookup').disabled=false;
+  activeStatus.textContent=message;
+  if(activeStatus!==refreshStatus)refreshStatus.textContent=message;
 }
+function acceptResult(result,target,focus){
+  if(!result||typeof result.player!=='string'||accountIdentity(result.player)!==accountIdentity(target))throw Error('계정이 일치하지 않습니다.');
+  if(!Array.isArray(result.records)||!result.records.length)throw Error(result.error||'아수라장 기록이 없습니다.');
+  const namesById=new Map(Object.entries(championIds).map(([name,id])=>[String(id),name]));
+  const incoming=result.records.filter(validRecord).map(game=>({...game,champion:namesById.get(String(game.championId))||game.champion}));
+  if(!incoming.length)throw Error('유효한 경기 기록이 없습니다.');
+  const old=profiles.find(profile=>accountIdentity(profile.player)===accountIdentity(target));
+  const previous=old?.records||[];
+  const prevIds=new Set(previous.map(g=>String(g.id)));
+  const records=mergeRecords(previous,incoming);
+  if(previous.length)GymRPG.update(target,previous);
+  GymRPG.update(target,incoming,{observation:true,measure:false});
+  const newCount=records.filter(g=>!prevIds.has(g.id)).length;
+  const newest=mergeRecords(previous,[])[0]?.id;
+  const newerCount=records.filter(g=>!prevIds.has(g.id)&&(!newest||g.id.length>String(newest).length||(g.id.length===String(newest).length&&g.id>String(newest)))).length;
+  if(old)old.records=records;
+  else{
+    profiles.push({player:target,url:'https://playaram.gg/ko/profile/kr/'+encodeURIComponent(target),records});
+    if(!names.some(name=>accountIdentity(name)===accountIdentity(target)))names.push(target);
+    if(!extraAccounts.some(name=>accountIdentity(name)===accountIdentity(target)))extraAccounts.push(target);
+    addTab(target);
+  }
+  if(focus){
+    selectPlayer(old?.player||target);
+    gotoAnalysis('profile-guide');
+    byId('query').value='';
+  }
+  games=flattenedProfiles();
+  rankings.clear();
+  suggestionRecords=undefined;
+  const date=new Intl.DateTimeFormat('ko-KR',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Seoul'}).format(new Date());
+  let saved=true;
+  if(newCount)byId('snapshot-date').textContent='한국 서버 · 신규 기록 반영 '+date;
+  renderOverview();
+  resetPage();
+  return {newCount,newerCount,sourceUpdate:result.sourceUpdate,saved,latest:records[0],sourceLatest:mergeRecords([],incoming)[0],sourceCount:incoming.length};
+}
+function advanceRefresh(){
+  if(!batch)return;
+  if(batch.index>=batch.players.length){
+    const {ok,total,latest,errors,warnings,details}=batch;
+    finishRefresh('조회 '+ok+'/'+batch.players.length+'개 계정 · 신규 경기 '+latest+'건'+(total>latest?' · 이전 누락 '+(total-latest)+'건':'')+(ok&&!total?' · 새 경기 없음 또는 원본 미반영':'')+(warnings.length?' · '+warnings.join(' / '):'')+(errors.length?' · 실패: '+errors.join(' / '):'')+(details.length?' · '+details.join(' / '):''));
+    return;
+  }
+  const target=batch.players[batch.index];
+  requestId=globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random();
+  refreshReady=false;
+  batch.partial=false;
+  activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · 확장 프로그램 연결 중…';
+  refreshTimer=setTimeout(()=>finishRefresh('확장 프로그램 응답 없음. Chrome 확장 프로그램 1.4.2을 설치 또는 사용 설정한 뒤 페이지를 새로고침하세요.'),15000);
+  window.postMessage({type:'mayhem-refresh-request-v142',id:requestId,players:[target]},location.origin==='null'?'*':location.origin);
+}
+function nextRefresh(){
+  clearTimeout(refreshTimer);
+  requestId='';
+  refreshReady=false;
+  batch.index++;
+  advanceRefresh();
+}
+function startRefresh(players,status=refreshStatus){
+  if(!adminUnlocked)return;
+  if(batch){status.textContent='전적을 갱신 중입니다. 완료 후 다시 눌러주세요.';return;}
+  const clean=[...new Map(players.filter(name=>typeof name==='string'&&/^.{1,40}#[\p{L}\p{N}]{3,5}$/u.test(name)).map(name=>[accountIdentity(name),name])).values()];
+  if(!clean.length){status.textContent='유효한 Riot ID가 없습니다.';return;}
+  activeStatus=status;
+  batch={players:clean,index:0,ok:0,total:0,latest:0,errors:[],warnings:[],details:[],partial:false};
+  refreshButton.disabled=true;
+  byId('register').disabled=true;
+  byId('lookup').disabled=true;
+  advanceRefresh();
+}
+refreshButton.onclick=()=>startRefresh(names.filter(name=>name.includes('#')));
+window.addEventListener('message',event=>{
+  if(event.source!==window||event.origin!==location.origin||!batch||!requestId||event.data?.id!==requestId||event.data.version!==expectedExtension)return;
+  const target=batch.players[batch.index];
+  if(event.data.type==='mayhem-refresh-ready'){
+    if(refreshReady)return;
+    refreshReady=true;
+    byId('extension-status').textContent='웹 1.7.5 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+    clearTimeout(refreshTimer);
+    activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · PlayARAM.gg에서 갱신 및 조회 중…'+(event.data.version?' (v'+event.data.version+')':'');
+    refreshTimer=setTimeout(()=>finishRefresh(target+' 갱신 시간 초과. 이미 반영된 기록은 유지됩니다. PlayARAM.gg에서 원본을 확인한 뒤 다시 시도하세요.'),180000);
+  }else if(event.data.type==='mayhem-refresh-progress'){
+    try{
+      const result=event.data.result;
+      const data=acceptResult(result,target,batch.players.length===1);
+      batch.partial=true;
+      batch.total+=data.newCount;
+      batch.latest+=data.newerCount;
+      activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · '+data.sourceCount+'경기 우선 반영 · 최신 '+data.latest.champion+' ('+data.latest.id+') · 추가 확인 중…';
+      if(activeStatus!==refreshStatus)refreshStatus.textContent=activeStatus.textContent;
+    }catch(error){console.warn('전적 우선 반영 실패',error);}
+  }else if(event.data.type==='mayhem-refresh-response'){
+    const result=event.data.result;
+    try{
+      if(result?.error)throw Error(result.error);
+      const data=acceptResult(result?.results?.[0],target,batch.players.length===1);
+      batch.ok++;
+      batch.details.push(target+' '+data.sourceCount+'건 수신 → 최신 '+data.latest.champion+' #'+data.latest.id);
+      if(data.sourceLatest?.id!==data.latest?.id)batch.warnings.push(target+' 원본보다 최신인 기존 기록 유지');
+      batch.total+=data.newCount;
+      batch.latest+=data.newerCount;
+      if(!data.saved)batch.warnings.push(target+' 저장 실패(현재 화면만 반영)');
+      if(result.results[0].warning)batch.warnings.push(target+' '+result.results[0].warning);
+      else if(!['changed','checked'].includes(data.sourceUpdate))batch.warnings.push(target+' 원본 표시 기록 사용');
+    }catch(error){if(batch.partial){batch.ok++;batch.warnings.push(target+' 우선 수집 기록 유지; 추가 확인 실패 ('+String(error?.message||error)+')');}else batch.errors.push(target+' ('+String(error?.message||error)+')');}
+    nextRefresh();
+  }
+});
 
-GymNotices.init([{"date": "2026.12.06", "title": "1.7.3 분석 중심 탭 개편", "body": "등록 계정과 계정 증강 분석을 최상단에 배치하고 챔피언·증강 공략, 회원 현황, 헬스 클럽, 공지사항을 독립 탭으로 분리했습니다.", "category": "업데이트", "pinned": true, "id": "update-173"}, {"date": "2026.12.06", "title": "1.7.2 헬스 클럽 명칭 개편", "body": "회원 등급, 훈련 포인트(TP), 훈련 배지, 훈련 과제, 훈련 성과 등 헬스장 명칭으로 통일했습니다.", "category": "업데이트", "pinned": true, "id": "update-172"}, {"date": "2026.12.06", "title": "1.7.1 공지사항 게시판 업데이트", "body": "관리자 공지 작성·수정·삭제 및 상단 고정 기능을 추가했습니다.", "category": "업데이트", "pinned": true, "id": "update-171"}, {"date": "2026.12.06", "title": "1.7.0 헬스 클럽 성장 시스템 업데이트", "body": "회원 등급·훈련 포인트, 훈련 배지 50종, 일일 및 주간 훈련 과제, 헬스장 명예의 전당을 추가했습니다. 실제 확인한 경기 기록을 누적합니다."}, {"date": "2026.12.06", "title": "1.6.0 업데이트 안내", "body": "회원 카드 접기·펼치기, 증강 조합 실험실 및 챔피언 훈련 티어 추가. 계정 추가와 경기 갱신은 관리자가 진행하며 공개 웹은 조회 전용입니다."}]);
+byId('import-records').onchange=async event=>{
+  if(!adminUnlocked)return;
+  const status=byId('admin-file-status');if(batch){status.textContent='갱신 완료 후 가져오세요.';event.target.value='';return;}
+  const file=event.target.files?.[0];if(!file)return;
+  try{if(file.size>20000000)throw Error('파일 크기 제한');const data=applySnapshot(JSON.parse(await file.text()),true);status.textContent='가져오기 완료 · '+profiles.length+'계정 / '+games.length+'경기';}
+  catch(e){status.textContent='가져오기 실패: '+e.message;}finally{event.target.value='';}
+};
+byId('export-records').onclick=()=>{
+  if(!adminUnlocked)return;
+  const status=byId('admin-file-status');if(batch){status.textContent='갱신 완료 후 내보내세요.';return;}
+  const data={schema:2,rpg:GymRPG.dump(),date:new Intl.DateTimeFormat('ko-KR',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Seoul'}).format(new Date()),profiles};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=element('a');a.href=url;a.download='records.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='records.json 다운로드 요청 완료. GitHub에 업로드하세요.';
+};
+
+
+GymNotices.init([{"date": "2026.12.06", "title": "1.7.4 전적 칭호 정비", "body": "현재 전적 칭호와 누적 훈련 배지를 분리하고 50종 배지 이름을 실제 획득 조건에 맞게 정리했습니다.", "category": "업데이트", "pinned": true, "id": "update-174"}, {"date": "2026.12.06", "title": "1.7.2 헬스 클럽 명칭 개편", "body": "회원 등급, 훈련 포인트(TP), 훈련 배지, 훈련 과제, 훈련 성과 등 헬스장 명칭으로 통일했습니다.", "category": "업데이트", "pinned": true, "id": "update-172"}, {"date": "2026.12.06", "title": "1.7.1 공지사항 게시판 업데이트", "body": "관리자 공지 작성·수정·삭제 및 상단 고정 기능을 추가했습니다.", "category": "업데이트", "pinned": true, "id": "update-171"}, {"date": "2026.12.06", "title": "1.7.0 헬스 클럽 성장 시스템 업데이트", "body": "회원 등급·훈련 포인트, 훈련 배지 50종, 일일 및 주간 훈련 과제, 헬스장 명예의 전당을 추가했습니다. 실제 확인한 경기 기록을 누적합니다."}, {"date": "2026.12.06", "title": "1.6.0 업데이트 안내", "body": "회원 카드 접기·펼치기, 증강 조합 실험실 및 챔피언 훈련 티어 추가. 계정 추가와 경기 갱신은 관리자가 진행하며 공개 웹은 조회 전용입니다."}]);

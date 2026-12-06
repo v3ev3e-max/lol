@@ -16,3 +16,35 @@
 #analysis-hero .hero-search{margin:.5rem 0 0}
 #explore{margin-top:.7rem}
 @media(max-width:680px){.topbar{align-items:flex-start;flex-direction:column}.topbar .main-tabs{width:100%}.main-tabs button{font-size:.83rem;padding:.55rem .6rem}#analysis-hero{padding:.8rem}#account-dock{padding:.65rem}}
+
+/* Compact account ranking: buttons double as account selectors. */
+#account-ranking{margin:.6rem 0;min-width:0}
+#account-ranking summary{cursor:pointer;font-weight:700;padding:.45rem 0;color:#b0e9dc}
+.ranking-hint{font-size:.78rem;color:#a9bdc7;margin:.2rem 0}
+#account-dock #players{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
+#players .account-all{grid-column:1/-1;justify-self:start;min-height:44px}
+#players .account-rank-row{display:grid;grid-template-columns:2rem minmax(0,1fr) auto;gap:.25rem .45rem;align-items:center;text-align:left;min-width:0;min-height:64px;border:1px solid #3b515d;background:#182c38;color:#e2edf1;border-radius:.55rem}
+#players .account-rank-row[data-heavy="true"]{border-color:#816047}
+#players .account-rank-row[aria-pressed="true"]{background:#23524e;border-color:#9be9d9;color:#fff;outline:1px solid #9be9d9}
+.rank-number{font-weight:800;color:#a9c5d2;text-align:center}
+.rank-name{font-weight:700;overflow-wrap:anywhere;min-width:0}
+.rank-weight{font-size:1rem;color:#b6f0e2;white-space:nowrap}
+[data-heavy="true"] .rank-weight{color:#ffd2a1}
+.rank-joke{grid-column:2/-1;color:#c5d5dc;font-size:.76rem;line-height:1.45;overflow-wrap:anywhere}
+.heavy-spotlight{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.3rem .65rem;padding:.65rem .75rem;background:#302b29;border:1px solid #997450;border-radius:.6rem}
+.spot-kicker{font-size:.8rem;color:#f9d2a5;font-weight:700}
+.spot-name{overflow-wrap:anywhere;min-width:0}
+.spot-weight{font-size:1.45rem;color:#ffd2a1;white-space:nowrap}
+.spot-joke{grid-column:1/-1;margin:0;color:#e3d3c4;font-size:.85rem}
+@media(max-width:900px){#account-dock #players{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+ #account-dock #players{grid-template-columns:minmax(0,1fr)}
+ #players .account-rank-row{min-height:60px;padding:.55rem;grid-template-columns:1.65rem minmax(0,1fr) auto}
+ #players .account-all{width:100%}
+ .heavy-spotlight{grid-template-columns:minmax(0,1fr) auto;gap:.25rem .45rem}
+ .spot-kicker{grid-column:1/-1}.spot-name{font-size:.91rem}.spot-weight{font-size:1.25rem}
+ .main-tabs button{min-height:44px;white-space:normal}
+ #account-dock .section-title{flex-wrap:wrap}
+ #account-dock .controls>*{min-width:0;max-width:100%}
+ #account-dock .controls input{flex:1 1 100%}
+}

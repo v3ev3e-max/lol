@@ -1399,10 +1399,10 @@ window.addEventListener('message',event=>{
   if(event.data.version!==expectedExtension)return;
   extensionVerified=true;
   if(!adminUnlocked)return;
-  byId('extension-status').textContent='웹 1.7.7 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+  byId('extension-status').textContent='웹 1.7.8 · 연결된 확장 프로그램 '+event.data.version+' ✓';
 });
 window.postMessage({type:'mayhem-refresh-probe',id:probeId},location.origin==='null'?'*':location.origin);
-setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.7.7 · 확장 프로그램 1.4.2 미확인 (설치/새로고침 필요)';},2500);
+setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.7.8 · 확장 프로그램 1.4.2 미확인 (설치/새로고침 필요)';},2500);
 function finishRefresh(message){
   clearTimeout(refreshTimer);
   requestId='';
@@ -1449,6 +1449,7 @@ function acceptResult(result,target,focus){
   if(newCount)byId('snapshot-date').textContent='한국 서버 · 신규 기록 반영 '+date;
   renderOverview();
   resetPage();
+  globalThis.MayhemLocalAdmin?.saveRecords();
   return {newCount,newerCount,sourceUpdate:result.sourceUpdate,saved,latest:records[0],sourceLatest:mergeRecords([],incoming)[0],sourceCount:incoming.length};
 }
 function advanceRefresh(){
@@ -1492,7 +1493,7 @@ window.addEventListener('message',event=>{
   if(event.data.type==='mayhem-refresh-ready'){
     if(refreshReady)return;
     refreshReady=true;
-    byId('extension-status').textContent='웹 1.7.7 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+    byId('extension-status').textContent='웹 1.7.8 · 연결된 확장 프로그램 '+event.data.version+' ✓';
     clearTimeout(refreshTimer);
     activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · PlayARAM.gg에서 갱신 및 조회 중…'+(event.data.version?' (v'+event.data.version+')':'');
     refreshTimer=setTimeout(()=>finishRefresh(target+' 갱신 시간 초과. 이미 반영된 기록은 유지됩니다. PlayARAM.gg에서 원본을 확인한 뒤 다시 시도하세요.'),180000);
@@ -1528,7 +1529,7 @@ byId('import-records').onchange=async event=>{
   if(!adminUnlocked)return;
   const status=byId('admin-file-status');if(batch){status.textContent='갱신 완료 후 가져오세요.';event.target.value='';return;}
   const file=event.target.files?.[0];if(!file)return;
-  try{if(file.size>20000000)throw Error('파일 크기 제한');const data=applySnapshot(JSON.parse(await file.text()),true);status.textContent='가져오기 완료 · '+profiles.length+'장 원판 / '+games.length+'경기';}
+  try{if(file.size>20000000)throw Error('파일 크기 제한');const raw=JSON.parse(await file.text());if(!adminUnlocked)return;applySnapshot(raw,true);globalThis.MayhemLocalAdmin?.saveRecords();status.textContent='가져오기 완료 · '+profiles.length+'장 원판 / '+games.length+'경기';}
   catch(e){status.textContent='가져오기 실패: '+e.message;}finally{event.target.value='';}
 };
 byId('export-records').onclick=()=>{

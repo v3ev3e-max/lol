@@ -1,0 +1,4 @@
+.rpg-levelup{animation:rpg-levelup 1.2s ease-out}.rpg-toast{color:#ffe099;font-weight:800;animation:rpg-appear .7s ease-out}.player-card[data-load="heavy"] .rpg-member{border-color:#b77e42}
+@keyframes rpg-levelup{0%{box-shadow:0 0 0 0 #f5c66c}50%{box-shadow:0 0 18px 5px #edb958aa}100%{box-shadow:none}}
+@keyframes rpg-appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.rpg-levelup,.rpg-toast{animation:none!important}}

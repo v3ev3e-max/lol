@@ -24,7 +24,7 @@
    adminUnlocked=on;
    for(const id of ['admin-panel','dock-admin','register','extension-download','notice-admin-panel'])$(id).hidden=!on;
    $('admin-open').textContent=on?'관리자 메뉴':'관리자 로그인';
-   status('extension-status',on?(extensionVerified?'웹 1.7.5 · 확장 프로그램 1.4.2 연결':'웹 1.7.5 · 확장 프로그램 1.4.2 확인 필요'):'웹 1.7.5 · 조회 전용');
+   status('extension-status',on?(extensionVerified?'웹 1.7.7 · 확장 프로그램 1.4.2 연결':'웹 1.7.7 · 확장 프로그램 1.4.2 확인 필요'):'웹 1.7.7 · 조회 전용');
  }
  const publicLoad=Promise.allSettled([
    fetch('./records.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{applySnapshot(data);publicRecords=data;}),

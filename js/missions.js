@@ -1,6 +1,6 @@
 globalThis.GymMissions=(()=>{
- const daily=[['d1','워밍업','matches',3,100],['d2','원판 감량 프로젝트','wins',2,200],['d3','전신 운동','champions',3,150],['d4','고강도 집중 세트','winStreak',3,500]];
- const weekly=[['w1','철의 출석부','matches',30,800],['w2','승리의 루틴','wins',15,1000],['w3','기구 순회','champions',10,500],['w4','보충제 조합 연구','augments',30,500]];
+ const daily=[['d1','일일 원판 검수','matches',3,100],['d2','경량화 각인','wins',2,200],['d3','챔피언 각인 수집','champions',3,150],['d4','연승 경량화 인증','winStreak',3,500]];
+ const weekly=[['w1','주간 누적 검수','matches',30,800],['w2','주간 경량화 인증','wins',15,1000],['w3','다종 챔피언 각인','champions',10,500],['w4','증강 각인 도감','augments',30,500]];
  function date(t=Date.now()){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(t).map(p=>[p.type,p.value]));return parts.year+'-'+parts.month+'-'+parts.day;}
  function week(d){const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7);return t.toISOString().slice(0,10);}
  function rows(records,now=date()){return [...daily.map(x=>[x,now,false]),...weekly.map(x=>[x,week(now),true])].map(([x,period,w])=>{const [id,name,key,target,xp]=x;const subset=records.filter(g=>g.day&&(w?week(g.day)===period:g.day===period));return {id,name,key,target,xp,period,weekly:w,progress:GymRPG.metrics(subset)[key]||0};});}

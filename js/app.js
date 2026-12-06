@@ -64,7 +64,7 @@ byId('accounts').onsubmit=event=>{
   const field=byId('account');
   const value=field.value.trim().replace(/\s*#\s*/g,'#');
   const status=byId('account-status');
-  if(!value){status.textContent='플레이어 이름을 입력하세요.';return;}
+  if(!value){status.textContent='원판 이름(Riot ID)을 입력하세요.';return;}
   const existing=findAccount(value);
   const id=value.match(/^([^#,|]+)#([\p{L}\p{N}]{3,5})$/u);
   if(event.submitter?.id==='register'){
@@ -80,17 +80,17 @@ byId('accounts').onsubmit=event=>{
     selectPlayer(existing);
     gotoAnalysis('profile-guide');
     currentPage=1;
-    status.textContent=player+' 계정의 기록을 표시합니다.';
+    status.textContent=player+' 원판의 기록을 표시합니다.';
     render();
     return;
   }
   if(id&&adminUnlocked){startRefresh([existing||value],status);return;}
   const suggestions=names.filter(name=>accountIdentity(name.split('#')[0]).includes(accountIdentity(value)));
   if(suggestions.length){
-    status.textContent='등록된 계정 '+suggestions.join(', ')+'을 찾았습니다. 선택 기록에서 계정을 고르세요.';
+    status.textContent='등록된 원판 '+suggestions.join(', ')+'을 찾았습니다. 선택 기록에서 원판을 고르세요.';
     return;
   }
-  status.textContent='등록된 계정이 없습니다. 관리자에게 계정 추가를 요청하세요.';
+  status.textContent='등록된 원판이 없습니다. 관리자에게 원판 등록을 요청하세요.';
 };
 
 function augmentSets(values,size,offset=0,chosen=[]){
@@ -135,7 +135,7 @@ function summarize(records,mode,{sizes=[2],pool=false}={}){
       case 'champion': values=[{parts:[game.champion]}];break;
       case 'augment': values=selectedAugments.map(augment=>({parts:[augment]}));break;
     }
-    const player=pool?'전체 계정':game.player;
+    const player=pool?'전체 원판':game.player;
     for(const {parts,key=parts,recipeId,itemIds} of values){
       const group=JSON.stringify([player,mode==='item'||mode==='items'?game.champion:'',key]);
       const entry=counts.get(group)||{player,parts,count:0,wins:0,recipeId,itemIds};
@@ -284,7 +284,7 @@ function showAugment(id){
 function renderTiers(records,search,catalogMode=false){
   const guide=byId('guide');
   guide.replaceChildren();
-  byId('note').textContent=catalogMode?'26.23 전체 증강 · ARAM Mayhem 공개 표본의 선택률순입니다. 아이콘이나 이름을 눌러 상세를 열 수 있습니다.':records.length?'내 전적 기준 · 선택 횟수순 · 0회는 이 표본에서 고르지 않은 증강입니다.':'이 챔피언의 내 전적이 없어 선택 순위를 집계할 수 없습니다. 26.23 증강 목록과 아이콘을 표시합니다.';
+  byId('note').textContent=catalogMode?'26.23 전체 증강 · ARAM Mayhem 공개 표본의 선택률순입니다. 아이콘이나 이름을 눌러 상세를 열 수 있습니다.':records.length?'선택 원판 전적 기준 · 선택 횟수순 · 0회는 이 표본에서 고르지 않은 증강입니다.':'이 챔피언의 선택 원판 전적이 없어 선택 순위를 집계할 수 없습니다. 26.23 증강 목록과 아이콘을 표시합니다.';
   const counts=new Map();
   for(const game of records){
     for(const id of new Set(game.augments.filter(isCurrentAugment).map(name=>augmentAliases[name])))counts.set(id,(counts.get(id)||0)+1);
@@ -340,7 +340,7 @@ function renderIdeas(records,search){
   categoryLinks.append(clear);
   directory.append(categoryLinks);
   panel.append(directory);
-  byId('note').textContent='26.23 출처에서 확인한 '+comboIdeas.length+'개 예시입니다. 내 전적의 관측 횟수를 함께 표시합니다.';
+  byId('note').textContent='26.23 출처에서 확인한 '+comboIdeas.length+'개 예시입니다. 선택 원판 전적의 관측 횟수를 함께 표시합니다.';
   const ideas=comboIdeas.filter(idea=>[idea.champion,idea.name,...idea.augments].some(value=>searchKey(value).includes(search)));
   if(!ideas.length)panel.append(element('p','일치하는 조합이 없습니다.'));
   for(const idea of ideas){
@@ -352,7 +352,7 @@ function renderIdeas(records,search){
     const observed=sample.filter(game=>idea.augments.every(name=>game.augments.includes(name)));
     card.append(chips);
     if(idea.play)card.append(element('p',idea.play));
-    card.append(element('p',sample.length?'내 전적 '+observed.length+' / '+sample.length+'경기':'내 전적에 해당 챔피언 경기 없음'),sourceCredit(idea.source,idea.url));
+    card.append(element('p',sample.length?'선택 원판 전적 '+observed.length+' / '+sample.length+'경기':'선택 원판 전적에 해당 챔피언 경기 없음'),sourceCredit(idea.source,idea.url));
     panel.append(card);
   }
   renderLicensedIdeas(records,search);
@@ -366,7 +366,7 @@ function renderGuide(records,search){
     return;
   }
   const wins=records.filter(game=>game.win).length;
-  note.textContent='내 전적 · '+records.length+'경기 · '+wins+'승 '+(records.length-wins)+'패. 같은 경기에서 고른 조합을 사용 횟수순으로 표시합니다.'+(records.length<10?' 표본이 10경기 미만입니다.':'');
+  note.textContent='선택 원판 전적 · '+records.length+'경기 · '+wins+'승 '+(records.length-wins)+'패. 같은 경기에서 고른 조합을 사용 횟수순으로 표시합니다.'+(records.length<10?' 표본이 10경기 미만입니다.':'');
   for(const [title,mode,limit,size] of [
     ['자주 고른 증강','augment',4,2],
     ['자주 장착한 아이템','item',4,2],
@@ -553,10 +553,10 @@ function renderLicensedGuide(name){
   card.append(element('h4',name+' · 공개 공략 '+builds.length+'개'));
   const local=games.filter(g=>g.champion===name),obs=statsOf(local);
   const localPanel=element('div','','feature-row');
-  localPanel.append(element('b','회원 실전 기록'),element('span',obs.n+'경기 · '+percent(obs.rate)));
+  localPanel.append(element('b','원판 실전 기록'),element('span',obs.n+'경기 · '+percent(obs.rate)));
   if(obs.n<5)localPanel.append(element('small','표본 부족'));
   card.append(localPanel);
-  if(obs.n){const picks=element('div','','combo-parts');const counts=new Map();local.forEach(g=>new Set(g.augments).forEach(a=>counts.set(a,(counts.get(a)||0)+1)));[...counts].sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([n,c])=>{const chip=augmentChip(n);picks.append(chip,element('small',c+'회'));});card.append(element('h4','회원 최다 증강'),picks);}
+  if(obs.n){const picks=element('div','','combo-parts');const counts=new Map();local.forEach(g=>new Set(g.augments).forEach(a=>counts.set(a,(counts.get(a)||0)+1)));[...counts].sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([n,c])=>{const chip=augmentChip(n);picks.append(chip,element('small',c+'회'));});card.append(element('h4','원판 최다 증강'),picks);}
 
   if(builds.length)card.append(element('p','아래 조합은 공개 제보 사례입니다. 증강을 눌러 등급과 효과를 확인하세요.','guide-intro'));
   if(!builds.length){
@@ -685,9 +685,9 @@ function renderLab(){
   const panel=element('section','','lab-panel');
   const controls=element('div','','lab-select');
   const champ=element('select'),account=element('select'),query=element('input');
-  champ.setAttribute('aria-label','챔피언 범위');account.setAttribute('aria-label','계정 범위');
+  champ.setAttribute('aria-label','챔피언 범위');account.setAttribute('aria-label','원판 범위');
   const addOption=(select,value,label)=>{const o=element('option',label);o.value=value;select.append(o);};
-  addOption(champ,'','전체 챔피언');addOption(account,'','전체 계정');
+  addOption(champ,'','전체 챔피언');addOption(account,'','전체 원판');
   [...new Set(games.map(g=>g.champion))].sort((a,b)=>a.localeCompare(b,'ko')).forEach(n=>addOption(champ,n,n));
   profiles.forEach(p=>addOption(account,p.player,p.player));
   champ.value=labChampion;account.value=labAccount;
@@ -712,7 +712,7 @@ function renderLab(){
     if(!labSelected.size){result.append(element('h3','분석 대상 '+base.length+'건'),element('p','증강을 선택하세요.'));return;}
     const sample=base.filter(g=>[...labSelected].every(n=>g.augments.includes(n)||g.augments.some(a=>augmentAliases[a]&&augmentAliases[a]===augmentAliases[n])));
     const wins=sample.filter(g=>g.win).length;
-    result.append(element('h3','관측 '+sample.length+' / '+base.length+'건'),element('p',sample.length?winLine(wins,sample.length):'등록 표본에서 관측되지 않았습니다. 조합이 불가능하다는 의미는 아닙니다.'),element('small',sample.length<20?'표본 20건 미만 · 승률 해석에 주의하세요.':'등록 계정 표본 기준 · 선택 순서 및 인과관계는 확인하지 않습니다.'));
+    result.append(element('h3','관측 '+sample.length+' / '+base.length+'건'),element('p',sample.length?winLine(wins,sample.length):'등록 표본에서 관측되지 않았습니다. 조합이 불가능하다는 의미는 아닙니다.'),element('small',sample.length<20?'표본 20건 미만 · 승률 해석에 주의하세요.':'등록 원판 표본 기준 · 선택 순서 및 인과관계는 확인하지 않습니다.'));
     // use separate field names to avoid overwriting augment label with count
     const next=names.filter(n=>!labSelected.has(n)).map(name=>({name,...statsOf(sample.filter(g=>g.augments.some(a=>a===name||augmentAliases[a]&&augmentAliases[a]===augmentAliases[name])))})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n).slice(0,10);
     if(next.length){result.append(element('h4','같이 고른 다음 증강 (관측)'));for(const x of next){const row=element('div','','feature-row');row.append(augmentChip(x.name),element('span',x.n+'경기 · '+percent(x.rate)));result.append(row);}}
@@ -728,7 +728,7 @@ function renderLab(){
 }
 function renderGymRank(){
   const root=byId('guide');root.replaceChildren();
-  byId('note').textContent='등록 회원의 전적만 집계합니다. 전체 서버 티어표가 아닙니다. 한 경기에서 중복 증강은 한 번으로 계산합니다.';
+  byId('note').textContent='등록 원판의 전적만 집계합니다. 전체 서버 티어표가 아닙니다. 한 경기에서 중복 증강은 한 번으로 계산합니다.';
   const stats=new Map();
   for(const game of games)for(const name of new Set(game.augments)){
     const a=stats.get(name)||{n:0,w:0};a.n++;a.w+=Number(game.win);stats.set(name,a);
@@ -757,7 +757,7 @@ function selectField(values,label){const x=element('select');x.setAttribute('ari
 function makeButton(t,fn){const b=element('button',t);b.type='button';b.onclick=fn;return b;}
 function championButton(name){const b=makeButton(name,()=>openChampion(name));b.className='combo-chip has-icon';const icon=gameIcon('c'+championIds[name]);if(icon)b.prepend(icon);return b;}
 function renderChampionRank(search){
- const root=byId('guide'),card=panel('챔피언 훈련 티어','등록 계정 전적 기준이며 전체 한국 서버 티어와는 다릅니다. 5경기 미만은 표본 부족으로 표시합니다.');
+ const root=byId('guide'),card=panel('챔피언 원판 티어','등록 원판 전적 기준이며 전체 한국 서버 티어와는 다릅니다. 5경기 미만은 표본 부족으로 표시합니다.');
  const roles={Fighter:'전사',Mage:'마법사',Assassin:'암살자',Marksman:'원거리 딜러',Tank:'탱커',Support:'서포터'};
  const role=selectField([['','모든 역할'],...Object.entries(roles)],'역할군'),sort=selectField([['rate','승률순'],['n','플레이 횟수순'],['name','이름순']],'정렬'),out=element('div','','feature-list');
  const controls=element('div','','controls');controls.append(role,sort);card.append(controls,out,publicLink('전체 서버 챔피언 티어 원본 보기',externalPages.champRank));root.append(card);
@@ -789,8 +789,8 @@ function renderPatch(){const root=byId('guide');const card=panel('26.23 패치 �
  for(const [n,d] of [['요새화','방어력 강화'],['신비한 방호','마법 저항력 강화'],['점액 천지','주변 마법 피해와 회복 방울'],['더욱 굳건한 태세','낮은 체력에서 방어 효과 강화']]){const row=element('div','','feature-row');row.append(augmentChip(n),element('span',d));card.append(row);}
  card.append(element('p','신규 헤드라이너: 아케이드, 연미복, 망자의 환영, 마에스트로. 포탑 방패 추가 및 증강 밸런스 변경.'),publicLink('라이엇 26.23 원문',officialPatch+'league-of-legends-patch-26-23-notes/'));root.append(card);
  const archive=panel('이전 패치','패치별 전체 내용은 공식 원문 참조');for(const p of ['26-22','26-21','26-20','26-19','26-18'])archive.append(publicLink(p.replace('-','.')+' 공식 패치',officialPatch+'league-of-legends-patch-'+p+'-notes/'));archive.append(publicLink('증바GG 패치 목록',externalPages.patch));root.append(archive);}
-function renderHandbook(){const root=byId('guide');const card=panel('코치의 훈련 가이드','증강과 챔피언 선택 시 사용할 간단한 체크리스트');
- for(const [t,d] of [['챔피언 선택','현재 팀의 딜·탱킹·보조 역할을 살펴보고 익숙한 챔피언을 선택하세요.'],['증강 선택','증강의 실제 발동 조건과 챔피언 스킬이 맞는지 확인하세요.'],['조합 검증','증강 실험실에서 함께 선택된 실제 경기와 표본 수를 확인하세요.'],['아이템','최종 빌드와 증강의 발동 조건을 같이 비교하세요.'],['훈련 복기','최근 전적과 직전 전적의 변화, 자주 쓰는 증강을 복기하세요.']]){const dnode=element('details','','feature-details');dnode.append(element('summary',t),element('p',d));card.append(dnode);}card.append(publicLink('원본 가이드 전체',externalPages.handbook));root.append(card);}
+function renderHandbook(){const root=byId('guide');const card=panel('원판 경량화 공략','증강과 챔피언 선택 시 사용할 간단한 체크리스트');
+ for(const [t,d] of [['챔피언 선택','현재 팀의 딜·탱킹·보조 역할을 살펴보고 익숙한 챔피언을 선택하세요.'],['증강 선택','증강의 실제 발동 조건과 챔피언 스킬이 맞는지 확인하세요.'],['조합 검증','증강 실험실에서 함께 선택된 실제 경기와 표본 수를 확인하세요.'],['아이템','최종 빌드와 증강의 발동 조건을 같이 비교하세요.'],['경기 복기','최근 전적과 직전 전적의 변화, 자주 쓰는 증강을 복기하세요.']]){const dnode=element('details','','feature-details');dnode.append(element('summary',t),element('p',d));card.append(dnode);}card.append(publicLink('원본 가이드 전체',externalPages.handbook));root.append(card);}
 function renderExtra(mode,search){const root=byId('guide');root.replaceChildren();byId('note').textContent='증바람 헬스 자체 기능 · 등록 표본과 공개 자료를 구분하여 표시합니다.';
  ({'champ-rank':()=>renderChampionRank(search),best:()=>renderBest(search),combos:()=>renderComboAtlas(search),patch:renderPatch,handbook:renderHandbook})[mode]();}
 
@@ -806,12 +806,13 @@ function showMainTab(tab){
   byId('heavy-spotlight').hidden=tab!=='account';
   byId('account-ranking').hidden=!analysis;
   byId('analysis-hero').hidden=!analysis;
+  byId('analysis-tools').hidden=!analysis;
   byId('explore').hidden=!analysis;
   byId('summary').hidden=tab!=='summary';
   byId('rpg-zone').hidden=tab!=='training';
   byId('notices').hidden=tab!=='notices';
   for(const [id,value] of [['scope-account','account'],['scope-public','guide'],['tab-summary','summary'],['tab-training','training'],['tab-notices','notices']])byId(id).setAttribute('aria-pressed',String(tab===value));
-  byId('explore-heading').textContent=tab==='guide'?'챔피언·증강 공략':'계정 증강 분석';
+  byId('explore-heading').textContent=tab==='guide'?'챔피언·증강 공략':'원판 증강 분석';
 }
 function gotoAnalysis(mode){
   chooseMode(mode);showMainTab(publicModes.has(mode)?'guide':'account');
@@ -873,7 +874,7 @@ function render(){
     records=playerRecords.filter(game=>game.champion===selected);
     if(selected){
       const copy=element('div');
-      const view={destiny:'운명의 무기 첫 전설 아이템',tiers:'등급별 증강 순위',guide:'공개 공략','profile-guide':'내 전적 공략',pair:'증강 TOP 4',item:'아이템 사용 순위',items:'최종 아이템 빌드','item-pairs':'아이템 2개 조합',mixed:'증강 × 아이템','full-mixed':'전체 증강 × 최종 빌드'}[mode];
+      const view={destiny:'운명의 무기 첫 전설 아이템',tiers:'등급별 증강 순위',guide:'공개 공략','profile-guide':'선택 원판 전적 공략',pair:'증강 TOP 4',item:'아이템 사용 순위',items:'최종 아이템 빌드','item-pairs':'아이템 2개 조합',mixed:'증강 × 아이템','full-mixed':'전체 증강 × 최종 빌드'}[mode];
       copy.append(element('h3',selected+' · '+view));
       if(!isPublic)copy.append(element('p',records.length+'경기 기준'));
       if(records.length){
@@ -910,7 +911,7 @@ function render(){
     else if(destinyMode)renderDestiny(records,search);
     else if(isPublic){
       byId('guide').replaceChildren();
-      byId('note').textContent='26.23 공개 조합 · 내 선택 횟수는 계정 분석에서 확인할 수 있습니다.';
+      byId('note').textContent='26.23 공개 조합 · 원판별 선택 횟수는 원판 분석에서 확인할 수 있습니다.';
       renderLicensedGuide(byId('champion-filter').value);
     }else renderGuide(records,search);
     if(extraMode)byId('source-links').replaceChildren();else renderSources(records[0]?.championId||championIds[byId('champion-filter').value]);
@@ -921,7 +922,7 @@ function render(){
   const pool=!player&&byId('pool').checked;
   const samples=new Map();
   if(mode==='item'||topAugments)for(const game of records){
-    const group=pool?'전체 계정':game.player;
+    const group=pool?'전체 원판':game.player;
     samples.set(group,(samples.get(group)||0)+1);
   }
   const rankByAccount=new Map();
@@ -953,7 +954,7 @@ function render(){
     'item-frequency':'아이템을 하나씩 표시합니다. 같은 경기에서 같은 아이템은 한 번으로 집계합니다.',
     item:'선택한 챔피언으로 플레이한 경기 중 이 아이템을 최종 장착한 횟수입니다.'
   };
-  byId('note').textContent=!records.length?'이 계정의 전적이 없습니다. 모든 계정 전적 갱신을 시도하세요.':!results.length?'검색 조건에 맞는 결과가 없습니다.':matchView?results.length+'경기 · 최근 경기순':weightView?results.length+'개 결과 · 승률이 낮을수록 무게가 증가합니다.':results.length+'개 결과 · 사용 횟수 내림차순. '+(descriptions[mode]||'');
+  byId('note').textContent=!records.length?'이 원판의 전적이 없습니다. 관리자에게 전적 갱신을 요청하세요.':!results.length?'검색 조건에 맞는 결과가 없습니다.':matchView?results.length+'경기 · 최근 경기순':weightView?results.length+'개 결과 · 승률이 낮을수록 무게가 증가합니다.':results.length+'개 결과 · 사용 횟수 내림차순. '+(descriptions[mode]||'');
   const totalPages=Math.max(1,Math.ceil(results.length/pageSize));
   currentPage=Math.min(currentPage,totalPages);
   const offset=(currentPage-1)*pageSize;
@@ -1139,20 +1140,18 @@ function winLine(wins,total){
   return total?(100*wins/total).toFixed(1)+'% · '+wins+'승 '+(total-wins)+'패':'전적 없음';
 }
 function weightInfo(wins,total){
-  if(!total)return {label:'무게 미집계',kind:'empty'};
-  if(wins===0)return {label:'1000톤 원판',kind:'plate'};
-  if(wins===total)return {label:'0.0t 깃털',kind:'feather'};
-  return {label:(1000*(total-wins)/total).toFixed(1)+'t 모래주머니',kind:'bag'};
+  if(!total)return {label:'원판 중량 미집계',kind:'empty'};
+  return {label:(1000*(total-wins)/total).toFixed(1)+'t 원판',kind:wins===total?'feather':wins/total<.5?'plate':'bag'};
 }
 function weightMessage(wins,total){
-  if(!total)return '아직 측정할 경기가 없습니다.';
+  if(!total)return '아직 원판 중량을 측정할 기록이 없습니다.';
   const rate=wins/total;
-  if(rate===0)return '1000톤 풀세트. 오늘 훈련은 진짜 힘드네요.';
-  if(rate===1)return '오늘은 깃털처럼 가볍습니다.';
-  if(rate<.4)return '원판이 꽉 찼습니다. 진짜 힘든 세트예요.';
-  if(rate<.5)return '원판이 묵직합니다. 한 세트만 더.';
-  if(rate<.7)return '무게가 한결 가벼워졌습니다.';
-  return '가벼운 무게로 여유 있게 들어 올립니다.';
+  if(rate===0)return '1000t 초중량 원판. 바벨에 끼우면 랙부터 비명을 지릅니다.';
+  if(rate===1)return '0t 무중량 원판. 바벨에 끼워도 무게가 늘지 않습니다.';
+  if(rate<.4)return '랙이 휘어질 만큼 묵직한 강철 원판입니다.';
+  if(rate<.5)return '표준 원판을 넘어선 묵직한 고밀도 원판입니다.';
+  if(rate<.7)return '중량 부담이 비교적 작은 경량 원판입니다.';
+  return '가볍게 끼울 수 있는 초경량 원판입니다.';
 }
 function loadMeter(wins,total){
   const block=element('div','','load-block');
@@ -1175,16 +1174,19 @@ function trainingWeight(records){return records.length?1000*records.filter(g=>!g
 function trainingOrder(records){return [...records].sort((a,b)=>String(b.id).length-String(a.id).length||String(b.id).localeCompare(String(a.id)));}
 function trainingBadge(records){
   const w=trainingWeight(records);
-  if(records.length<10)return ['측정 대기','10경기부터 현재 중량 칭호를 계산합니다.'];
-  if(w>=800)return ['철강공장 회원','원판 배송은 화물열차로!'];
-  if(w>=700)return ['지게차 호출반','랙이 먼저 퇴근하고 싶다고 합니다.'];
-  if(w>=650)return ['원판 과적반','랙이 먼저 퇴근하고 싶다고 합니다. 다음 세트는 가볍게!'];
-  if(w>=550)return ['원판 운반 담당','헬스장 원판 재고를 혼자 책임지는 중입니다.'];
-  if(w>500)return ['중량 경계반','패배 원판이 승리 원판보다 조금 많습니다.'];
-  if(w===500)return ['균형의 장인','승패 원판을 양쪽에 정확히 맞췄습니다.'];
-  if(w<=200)return ['무중력 특급','승리 원판을 가볍게 들어 올립니다.'];
-  if(w<=350)return ['깃털 특급','원판을 빼고도 승리를 들어 올립니다.'];
-  return ['경량 우세반','승리 원판이 패배 원판보다 많습니다.'];
+  if(records.length<10)return ['검수 대기 원판','10경기부터 원판 중량과 분류를 확정합니다.'];
+  if(w>=900)return ['랙 붕괴급 원판','랙이 구조 안전 검사를 요청했습니다.'];
+  if(w>=800)return ['산업용 초고밀도 원판','원판 한 장 배송에 화물열차가 필요합니다.'];
+  if(w>=700)return ['지게차 전용 원판','사람 손으로는 이동 불가. 지게차 출동!'];
+  if(w>=650)return ['과적 경고 원판','바벨에 이 원판 하나만 끼워도 과적 경보가 울립니다.'];
+  if(w>=600)return ['고밀도 주철 원판','이 한 장만으로 랙의 하중이 크게 늘어납니다.'];
+  if(w>=550)return ['육중한 강철 원판','바벨에 끼우자마자 철컹 소리가 납니다.'];
+  if(w>500)return ['표준 초과 원판','500t 표준 원판보다 조금 더 무겁습니다.'];
+  if(w===500)return ['표준 균형 원판','정확히 500t. 승패가 반반인 기준 원판입니다.'];
+  if(w===0)return ['무중량 원판','바벨에 끼워도 무게 증가가 없습니다.'];
+  if(w<=200)return ['초경량 합금 원판','랙에서 가볍게 꺼낼 수 있는 초경량 원판입니다.'];
+  if(w<=350)return ['경량 합금 원판','바벨에 끼워도 부담이 적은 원판입니다.'];
+  return ['경량 강철 원판','500t 미만. 표준보다 가벼운 원판입니다.'];
 }
 function recentForm(records){
   const sorted=trainingOrder(records),recent=sorted.slice(0,10),losses=recent.filter(g=>!g.win).length;
@@ -1195,7 +1197,7 @@ function recentForm(records){
 }
 function personalTrainingBadge(records){
   const [base,joke]=trainingBadge(records);if(records.length<10)return [base,joke];
-  const f=recentForm(records),form=f.losses>=7?'원판 과부하':f.losses>=5?'추가 원판':f.losses<=2?'무중력 질주':'원판 회수';
+  const f=recentForm(records),form=f.losses>=7?'과적 각인':f.losses>=5?'증량 각인':f.losses<=2?'초경량 각인':'경량 각인';
   const main=f.main||f.latest||'챔피언';
   return [main+' '+form+' · '+base,joke+' 최근 10경기 '+f.losses+'패 · 현재 '+f.streak+(f.win?'연승':'연패')+' · '+main+' '+f.mainCount+'회.'];
 }
@@ -1212,7 +1214,7 @@ function trainingCard(records){
   box.append(element('small','최근 '+recent.length+'경기 · '+(streak?streak+'연'+(sorted[0].win?'승':'패'):'기록 없음')),markers);
   if(previous.length===10&&recent.length===10){
     const delta=trainingWeight(recent)-trainingWeight(previous);
-    box.append(element('p','최근 10경기 vs 직전 10경기: '+(delta>0?'+':'')+delta.toFixed(0)+'t'+(delta<0?' · 원판 감소':delta>0?' · 원판 추가':' · 유지')));
+    box.append(element('p','최근 10경기 vs 직전 10경기 중량: '+(delta>0?'+':'')+delta.toFixed(0)+'t'+(delta<0?' · 원판 경량화':delta>0?' · 원판 증량':' · 유지')));
   }
   return box;
 }
@@ -1222,10 +1224,10 @@ function renderGymInsights(accounts){
   if(!valid.length)return;
   const heavy=valid.at(-1),light=valid[0],all=valid.flatMap(a=>a.records);
   for(const [label,value,description,cls] of [
-    ['오늘의 중량왕',heavy.profile.player,trainingWeight(heavy.records).toFixed(0)+'t · 원판 대여 1순위','heavy'],
-    ['깃털 MVP',light.profile.player,trainingWeight(light.records).toFixed(0)+'t · 가벼운 기록',''],
-    ['헬스장 합산 중량',trainingWeight(all).toFixed(0)+'t',all.length+'건 기록의 패배율 기준',''],
-    ['훈련 출석부',valid.length+'명 / '+all.length+'건','계정별 최신 최대 50경기','']
+    ['현재 최중량 원판',heavy.profile.player,trainingWeight(heavy.records).toFixed(0)+'t · 랙 하중 1순위','heavy'],
+    ['현재 최경량 원판',light.profile.player,trainingWeight(light.records).toFixed(0)+'t · 가벼운 기록',''],
+    ['전체 원판 평균 중량',trainingWeight(all).toFixed(0)+'t',all.length+'건 기록의 패배율 기준',''],
+    ['원판 보관 대장',valid.length+'장 / '+all.length+'건','원판별 최신 최대 50경기','']
   ]){
     const card=element('div','','gym-stat '+cls);card.append(element('small',label),element('strong',value),element('small',description));root.append(card);
   }
@@ -1237,7 +1239,7 @@ function renderAccountRanking(){
   const ranked=profiles.map(p=>({name:p.player,records:p.records,w:trainingWeight(p.records),form:recentForm(p.records)})).sort((a,b)=>(b.records.length>=10)-(a.records.length>=10)||(b.w??-1)-(a.w??-1)||b.form.losses-a.form.losses||b.form.lossStreak-a.form.lossStreak||b.form.latestLoss-a.form.latestLoss||a.name.localeCompare(b.name,'ko'));
   const eligible=ranked.filter(a=>a.records.length>=10);
   const all=tabs.find(([n])=>!n)?.[1];
-  if(all){all.className='account-all';all.textContent='전체 계정 분석';}
+  if(all){all.className='account-all';all.textContent='전체 원판 분석';}
   const rows=[];
   for(const [i,a] of ranked.entries()){
     const button=tabs.find(([n])=>n===a.name)?.[1];if(!button)continue;
@@ -1248,14 +1250,14 @@ function renderAccountRanking(){
     button.dataset.heavy=String(measured&&a.w>500);
     const name=element('span',a.name,'rank-name'),weight=element('strong',measured?a.w.toFixed(1)+'t':'측정 대기','rank-weight');
     button.replaceChildren(element('span',measured?String(i+1):'—','rank-number'),name,weight,element('small',(measured?title+' · ':'')+joke,'rank-joke'));
-    button.setAttribute('aria-label',a.name+' '+(measured?a.w.toFixed(1)+'t':'측정 대기')+' 계정 분석');
+    button.setAttribute('aria-label',a.name+' '+(measured?a.w.toFixed(1)+'t':'측정 대기')+' 원판 분석');
     rows.push(button);
   }
   root.replaceChildren(...(all?[all]:[]),...rows);
-  byId('account-ranking-label').textContent='등록 계정 '+ranked.length+'명 · 중량 높은 순';
+  byId('account-ranking-label').textContent='등록 원판 '+ranked.length+'장 · 중량 높은 순';
   spot.replaceChildren();
   if(eligible.length){
-    const top=eligible[0],label=top.w>500?'오늘의 원판왕':'현재 최고 중량';
+    const top=eligible[0],label=top.w>500?'현재 최중량 원판':'현재 최고 중량';
     spot.append(element('span',label,'spot-kicker'),element('strong',top.name,'spot-name'),element('b',top.w.toFixed(1)+'t','spot-weight'),element('p',personalTrainingBadge(top.records)[1],'spot-joke'));
   }else spot.append(element('p','10경기 이상 기록이 생기면 중량 순위를 표시합니다.'));
 }
@@ -1298,20 +1300,26 @@ byId('hero-sample').textContent=50;
     picks.append(pick);
   }
   const augment=mostPlayed(records,'augment').map(entry=>entry.parts[0]+' '+entry.count+'회').join(' · ');
-  const open=element('button','훈련 기록 보기');
+  const open=element('button','원판 전적 보기');
   open.type='button';
-  open.setAttribute('aria-label',name+' 훈련 기록 보기');
+  open.setAttribute('aria-label',name+' 원판 전적 보기');
   open.onclick=()=>openTraining(profile.player);
   const latest=profile.records[0];
   const latestLabel=element('small',latest?'최근 경기: '+latest.champion+' · '+(latest.win?'승리':'패배')+' · ID '+latest.id:'최근 경기 없음','metric');
   const detail=element('details','','member-details');
   detail.open=expandedMembers.has(profile.player);
-  const summary=element('summary','훈련 상세');detail.append(summary,latestLabel,loadMeter(wins,records.length),trainingCard(records),element('small','최다 챔피언'),picks,element('small','최다 증강'),element('div',augment,'metric'));
+  const summary=element('summary','원판 상세 정보');detail.append(summary,latestLabel,loadMeter(wins,records.length),trainingCard(records),element('small','최다 챔피언'),picks,element('small','최다 증강'),element('div',augment,'metric'));
   detail.addEventListener('toggle',()=>{if(detail.open)expandedMembers.add(profile.player);else expandedMembers.delete(profile.player);});
   const weight=element('strong',gameLoad===null?'미집계':gameLoad.toFixed(0)+'t','member-weight');
   const metrics=element('div','','member-metrics');metrics.append(metric,weight);
   const actions=element('div','','member-actions');actions.append(open);
-  card.append(element('h3',name),source,metrics,bar,GymRPGUI.card(profile.player,records),element('small',personalTrainingBadge(records)[1],'rpg-coach'),actions,detail);
+  const plate=element('div','','plate-display');
+  const disc=element('div','','plate-disc');
+  disc.setAttribute('aria-hidden','true');
+  disc.append(element('span','MAYHEM','plate-stamp'),element('span','','plate-hole'),element('span',gameLoad===null?'—':gameLoad.toFixed(1)+'t','plate-stamp-weight'));
+  plate.append(disc,element('span','원판 ID · '+profile.player,'plate-identity'));
+
+  card.append(element('h3',name),source,plate,metrics,bar,GymRPGUI.card(profile.player,records),element('small',personalTrainingBadge(records)[1],'rpg-coach'),actions,detail);
   byId('overview').append(card);
 }
 }
@@ -1352,8 +1360,8 @@ function validatedSnapshot(data){
   if(!data||!Array.isArray(data.profiles)||!data.profiles.length||data.profiles.length>100)throw Error('올바른 records.json 파일이 아닙니다.');
   const seen=new Set(),clean=[];
   for(const p of data.profiles){
-    if(!p||typeof p.player!=='string'||!/^([^#,|]{1,40})#[\p{L}\p{N}]{3,5}$/u.test(p.player)||!Array.isArray(p.records)||!p.records.length||p.records.length>50||!p.records.every(validRecord))throw Error('잘못된 계정 또는 경기 데이터');
-    const key=accountIdentity(p.player);if(seen.has(key))throw Error('중복 계정');seen.add(key);
+    if(!p||typeof p.player!=='string'||!/^([^#,|]{1,40})#[\p{L}\p{N}]{3,5}$/u.test(p.player)||!Array.isArray(p.records)||!p.records.length||p.records.length>50||!p.records.every(validRecord))throw Error('잘못된 원판 Riot ID 또는 경기 데이터');
+    const key=accountIdentity(p.player);if(seen.has(key))throw Error('중복 원판 Riot ID');seen.add(key);
     const records=mergeRecords([],p.records);
     clean.push({player:p.player,url:'https://playaram.gg/ko/profile/kr/'+encodeURIComponent(p.player),records});
   }
@@ -1391,10 +1399,10 @@ window.addEventListener('message',event=>{
   if(event.data.version!==expectedExtension)return;
   extensionVerified=true;
   if(!adminUnlocked)return;
-  byId('extension-status').textContent='웹 1.7.5 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+  byId('extension-status').textContent='웹 1.7.7 · 연결된 확장 프로그램 '+event.data.version+' ✓';
 });
 window.postMessage({type:'mayhem-refresh-probe',id:probeId},location.origin==='null'?'*':location.origin);
-setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.7.5 · 확장 프로그램 1.4.2 미확인 (설치/새로고침 필요)';},2500);
+setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.7.7 · 확장 프로그램 1.4.2 미확인 (설치/새로고침 필요)';},2500);
 function finishRefresh(message){
   clearTimeout(refreshTimer);
   requestId='';
@@ -1407,7 +1415,7 @@ function finishRefresh(message){
   if(activeStatus!==refreshStatus)refreshStatus.textContent=message;
 }
 function acceptResult(result,target,focus){
-  if(!result||typeof result.player!=='string'||accountIdentity(result.player)!==accountIdentity(target))throw Error('계정이 일치하지 않습니다.');
+  if(!result||typeof result.player!=='string'||accountIdentity(result.player)!==accountIdentity(target))throw Error('원판 Riot ID가 일치하지 않습니다.');
   if(!Array.isArray(result.records)||!result.records.length)throw Error(result.error||'아수라장 기록이 없습니다.');
   const namesById=new Map(Object.entries(championIds).map(([name,id])=>[String(id),name]));
   const incoming=result.records.filter(validRecord).map(game=>({...game,champion:namesById.get(String(game.championId))||game.champion}));
@@ -1447,7 +1455,7 @@ function advanceRefresh(){
   if(!batch)return;
   if(batch.index>=batch.players.length){
     const {ok,total,latest,errors,warnings,details}=batch;
-    finishRefresh('조회 '+ok+'/'+batch.players.length+'개 계정 · 신규 경기 '+latest+'건'+(total>latest?' · 이전 누락 '+(total-latest)+'건':'')+(ok&&!total?' · 새 경기 없음 또는 원본 미반영':'')+(warnings.length?' · '+warnings.join(' / '):'')+(errors.length?' · 실패: '+errors.join(' / '):'')+(details.length?' · '+details.join(' / '):''));
+    finishRefresh('조회 '+ok+'/'+batch.players.length+'장 원판 · 신규 경기 '+latest+'건'+(total>latest?' · 이전 누락 '+(total-latest)+'건':'')+(ok&&!total?' · 새 경기 없음 또는 원본 미반영':'')+(warnings.length?' · '+warnings.join(' / '):'')+(errors.length?' · 실패: '+errors.join(' / '):'')+(details.length?' · '+details.join(' / '):''));
     return;
   }
   const target=batch.players[batch.index];
@@ -1484,7 +1492,7 @@ window.addEventListener('message',event=>{
   if(event.data.type==='mayhem-refresh-ready'){
     if(refreshReady)return;
     refreshReady=true;
-    byId('extension-status').textContent='웹 1.7.5 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+    byId('extension-status').textContent='웹 1.7.7 · 연결된 확장 프로그램 '+event.data.version+' ✓';
     clearTimeout(refreshTimer);
     activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · PlayARAM.gg에서 갱신 및 조회 중…'+(event.data.version?' (v'+event.data.version+')':'');
     refreshTimer=setTimeout(()=>finishRefresh(target+' 갱신 시간 초과. 이미 반영된 기록은 유지됩니다. PlayARAM.gg에서 원본을 확인한 뒤 다시 시도하세요.'),180000);
@@ -1520,7 +1528,7 @@ byId('import-records').onchange=async event=>{
   if(!adminUnlocked)return;
   const status=byId('admin-file-status');if(batch){status.textContent='갱신 완료 후 가져오세요.';event.target.value='';return;}
   const file=event.target.files?.[0];if(!file)return;
-  try{if(file.size>20000000)throw Error('파일 크기 제한');const data=applySnapshot(JSON.parse(await file.text()),true);status.textContent='가져오기 완료 · '+profiles.length+'계정 / '+games.length+'경기';}
+  try{if(file.size>20000000)throw Error('파일 크기 제한');const data=applySnapshot(JSON.parse(await file.text()),true);status.textContent='가져오기 완료 · '+profiles.length+'장 원판 / '+games.length+'경기';}
   catch(e){status.textContent='가져오기 실패: '+e.message;}finally{event.target.value='';}
 };
 byId('export-records').onclick=()=>{
@@ -1531,4 +1539,4 @@ byId('export-records').onclick=()=>{
 };
 
 
-GymNotices.init([{"date": "2026.12.06", "title": "1.7.4 전적 칭호 정비", "body": "현재 전적 칭호와 누적 훈련 배지를 분리하고 50종 배지 이름을 실제 획득 조건에 맞게 정리했습니다.", "category": "업데이트", "pinned": true, "id": "update-174"}, {"date": "2026.12.06", "title": "1.7.2 헬스 클럽 명칭 개편", "body": "회원 등급, 훈련 포인트(TP), 훈련 배지, 훈련 과제, 훈련 성과 등 헬스장 명칭으로 통일했습니다.", "category": "업데이트", "pinned": true, "id": "update-172"}, {"date": "2026.12.06", "title": "1.7.1 공지사항 게시판 업데이트", "body": "관리자 공지 작성·수정·삭제 및 상단 고정 기능을 추가했습니다.", "category": "업데이트", "pinned": true, "id": "update-171"}, {"date": "2026.12.06", "title": "1.7.0 헬스 클럽 성장 시스템 업데이트", "body": "회원 등급·훈련 포인트, 훈련 배지 50종, 일일 및 주간 훈련 과제, 헬스장 명예의 전당을 추가했습니다. 실제 확인한 경기 기록을 누적합니다."}, {"date": "2026.12.06", "title": "1.6.0 업데이트 안내", "body": "회원 카드 접기·펼치기, 증강 조합 실험실 및 챔피언 훈련 티어 추가. 계정 추가와 경기 갱신은 관리자가 진행하며 공개 웹은 조회 전용입니다."}]);
+GymNotices.init([{"date": "2026.12.06", "title": "1.7.6 원판 세계관 개편", "body": "등록된 Riot ID 하나가 헬스장의 원판 한 장이 됩니다. 원판 보관함, 중량 분류, 주조 등급, 각인 50종, 일일·주간 주조 미션을 새롭게 정리했습니다. 기존 전적과 획득 조건은 유지합니다.", "category": "업데이트", "pinned": true, "id": "update-176"},{"date": "2026.12.06", "title": "1.7.4 전적 칭호 정비", "body": "현재 전적 칭호와 누적 훈련 배지를 분리하고 50종 배지 이름을 실제 획득 조건에 맞게 정리했습니다.", "category": "업데이트", "pinned": true, "id": "update-174"}, {"date": "2026.12.06", "title": "1.7.2 헬스 클럽 명칭 개편", "body": "회원 등급, 훈련 포인트(TP), 훈련 배지, 훈련 과제, 훈련 성과 등 헬스장 명칭으로 통일했습니다.", "category": "업데이트", "pinned": true, "id": "update-172"}, {"date": "2026.12.06", "title": "1.7.1 공지사항 게시판 업데이트", "body": "관리자 공지 작성·수정·삭제 및 상단 고정 기능을 추가했습니다.", "category": "업데이트", "pinned": true, "id": "update-171"}, {"date": "2026.12.06", "title": "1.7.0 헬스 클럽 성장 시스템 업데이트", "body": "회원 등급·훈련 포인트, 훈련 배지 50종, 일일 및 주간 훈련 과제, 헬스장 명예의 전당을 추가했습니다. 실제 확인한 경기 기록을 누적합니다."}, {"date": "2026.12.06", "title": "1.6.0 업데이트 안내", "body": "회원 카드 접기·펼치기, 증강 조합 실험실 및 챔피언 원판 티어 추가. 계정 추가와 경기 갱신은 관리자가 진행하며 공개 웹은 조회 전용입니다."}]);

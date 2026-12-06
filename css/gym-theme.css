@@ -30,7 +30,7 @@ main{width:min(86rem,100% - 2.2rem)}
 section,#find{background:linear-gradient(145deg,#111d2a,#0c1621);border-color:#2c4351;box-shadow:0 .3rem 1.2rem #0003}
 .section-title h2{letter-spacing:-.035em;font-size:1.4rem}
 .gym-board{min-height:8.5rem;background:linear-gradient(90deg,#0d1925fa 0%,#0d1925e8 40%,#0d192563 100%),var(--gym-banner) 75% 62%/cover no-repeat,#111f2c;border-color:#3d5360}
-.gym-board h2:before{content:"TRAINING FLOOR";display:block;color:var(--copper);font-size:.68rem;letter-spacing:.15em;font-weight:800;margin-bottom:.25rem}
+.gym-board h2:before{content:"PLATE STORAGE";display:block;color:var(--copper);font-size:.68rem;letter-spacing:.15em;font-weight:800;margin-bottom:.25rem}
 .gym-insights{gap:.75rem;grid-template-columns:repeat(4,minmax(0,1fr))}
 .gym-stat{position:relative;min-width:0;min-height:6.8rem;padding:.9rem 3.6rem .9rem .9rem;border-top:2px solid #589e94;background:linear-gradient(145deg,#1a303a,#10202b)}
 .gym-stat:after{content:"";position:absolute;right:.4rem;top:.7rem;width:3rem;height:3rem;background:url("../assets/barbell.svg") center/contain no-repeat}
@@ -71,7 +71,7 @@ section,#find{background:linear-gradient(145deg,#111d2a,#0c1621);border-color:#2
 .explore-tabs{background:#0a1520;gap:.2rem;padding:.4rem}
 .explore-tabs button{font-weight:650;border:1px solid transparent}
 .explore-tabs button[aria-pressed=true],.scope-switch button[aria-pressed=true],#players button[aria-pressed=true]{background:#a1eddb;color:#092127;border-color:#b5f5e6}
-#explore .section-title h2:before{content:"TACTICS LAB";display:block;color:var(--copper);font-size:.67rem;letter-spacing:.15em}
+#explore .section-title h2:before{content:"PLATE ANALYSIS LAB";display:block;color:var(--copper);font-size:.67rem;letter-spacing:.15em}
 .guide-card,.lab-panel{background:linear-gradient(145deg,#172b38,#101b28);border-color:#344b59}
 .tier-silver{border-top-color:#b8c5d1}.tier-gold{border-top-color:#efbd72}.tier-prismatic{border-top-color:#c3a9ff}
 .combo-chip{background:#203545;border:1px solid #344c5a}
@@ -160,3 +160,14 @@ button:not(:disabled){transition:background-color .18s,border-color .18s,box-sha
 .admin-gate{max-width:30rem;margin:3rem auto;padding:1.5rem;border:1px solid #4c6f74;background:#172a37;border-radius:1rem;display:grid;gap:1rem}
 .admin-gate form{display:grid;gap:.65rem}
 .admin-gate input{width:100%;padding:.75rem;background:#0b1621;color:#eef7f6;border:1px solid #657984;border-radius:.4rem}
+
+/* 1.7.6: every registered Riot ID is a weight plate, independent of its mass. */
+.player-card:after,.player-card[data-load="heavy"]:after,.player-card[data-load="light"]:after{background-image:url("../assets/plate.svg")}
+.weight-mark,.weight-feather .weight-mark,.weight-plate .weight-mark{background-image:url("../assets/plate.svg")!important}
+.gym-stat:nth-child(2):after,.gym-stat:nth-child(3):after{background-image:url("../assets/plate.svg")}
+.plate-display{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.75rem;padding:.45rem .55rem;background:#0b1521;border:1px solid #40505c;border-radius:.6rem;min-width:0}
+.plate-disc{width:106px;aspect-ratio:1;display:grid;place-content:center;justify-items:center;gap:3px;border-radius:50%;border:3px solid var(--card-accent);background:radial-gradient(circle,#263641 0 23%,#3c4b53 24% 25%,#142432 26% 66%,#53626a 67% 69%,#0d1823 70%);box-shadow:inset 0 0 0 4px #101c25,0 3px 5px #0006;color:var(--card-accent);flex-shrink:0}
+.plate-stamp{font-size:.6rem;font-weight:800;letter-spacing:.12em}.plate-stamp-weight{font-size:.86rem;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.plate-hole{width:23px;height:23px;border:3px solid #81919b;border-radius:50%;background:#080f19;box-shadow:inset 0 2px 4px #000}
+.plate-identity{font-weight:800;overflow-wrap:anywhere;color:var(--text);font-size:.88rem}
+@media(max-width:360px){.plate-disc{width:86px}.plate-stamp-weight{font-size:.78rem}}

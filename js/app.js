@@ -47,7 +47,7 @@ const tabs=[];
 function addTab(name){
   const button=document.createElement('button');
   button.textContent=name||'전체';
-  button.onclick=()=>{selectPlayer(name);resetPage();};
+  button.onclick=()=>{selectPlayer(name);gotoAnalysis(accountMode);resetPage();};
   byId('players').append(button);
   tabs.push([name,button]);
   if(name){
@@ -67,7 +67,7 @@ byId('accounts').onsubmit=event=>{
   const id=value.match(/^([^#,|]+)#([\p{L}\p{N}]{3,5})$/u);
   if(existing&&profiles.some(p=>accountIdentity(p.player)===accountIdentity(existing))){
     selectPlayer(existing);
-    byId('mode').value='profile-guide';
+    gotoAnalysis('profile-guide');
     currentPage=1;
     status.textContent=player+' 계정의 기록을 표시합니다.';
     render();
@@ -526,7 +526,7 @@ function indexedChampion(name){
   return matches.length===1?matches[0]:undefined;
 }
 function openChampion(name,mode='guide'){
-  chooseMode(mode);
+  gotoAnalysis(mode);
   byId('query').value='';
   resetPage();
   byId('champion-filter').value=name;
@@ -784,17 +784,32 @@ function renderExtra(mode,search){const root=byId('guide');root.replaceChildren(
  ({'champ-rank':()=>renderChampionRank(search),best:()=>renderBest(search),combos:()=>renderComboAtlas(search),patch:renderPatch,handbook:renderHandbook})[mode]();}
 
 const publicModes=new Set(['guide','ideas','destiny','codex','lab','gym-rank',...newModes]);
+let activeMainTab='account';
 let publicMode='guide';
 let accountMode='profile-guide';
 let championChoices=[];
+function showMainTab(tab){
+  activeMainTab=tab;
+  const analysis=tab==='account'||tab==='guide';
+  byId('account-dock').hidden=!analysis;
+  byId('analysis-hero').hidden=!analysis;
+  byId('explore').hidden=!analysis;
+  byId('summary').hidden=tab!=='summary';
+  byId('rpg-zone').hidden=tab!=='training';
+  byId('notices').hidden=tab!=='notices';
+  for(const [id,value] of [['scope-account','account'],['scope-public','guide'],['tab-summary','summary'],['tab-training','training'],['tab-notices','notices']])byId(id).setAttribute('aria-pressed',String(tab===value));
+  byId('explore-heading').textContent=tab==='guide'?'챔피언·증강 공략':'계정 증강 분석';
+}
+function gotoAnalysis(mode){
+  chooseMode(mode);showMainTab(publicModes.has(mode)?'guide':'account');
+}
 function render(){
   const mode=byId('mode').value;
   const isPublic=publicModes.has(mode);
   if(isPublic)publicMode=mode;
   else accountMode=mode;
-  byId('scope-public').setAttribute('aria-pressed',String(isPublic));
-  byId('scope-account').setAttribute('aria-pressed',String(!isPublic));
-  byId('players').hidden=isPublic;
+  if(activeMainTab==='account'||activeMainTab==='guide')showMainTab(isPublic?'guide':'account');
+  byId('players').hidden=false;
   for(const option of byId('mode').options){
     const hide=publicModes.has(option.value)!==isPublic;
     option.hidden=hide;
@@ -1013,7 +1028,7 @@ function chooseMode(mode){
 function openTraining(name){
   selectPlayer(name);
   byId('query').value='';
-  chooseMode('games');
+  gotoAnalysis('games');
   resetPage();
   const section=byId('explore');
   section.classList.remove('training-arrival');
@@ -1261,7 +1276,7 @@ setupChampionSearch('champion-search','champion-options',()=>championChoices,nam
 });
 for(const [id,target] of [['scope-public',()=>publicMode],['scope-account',()=>accountMode]]){
   byId(id).onclick=()=>{
-    chooseMode(target());
+    gotoAnalysis(target());
     byId('query').value='';
     byId('champion-filter').value='';
     resetPage();
@@ -1273,7 +1288,9 @@ byId('global-champion-form').onsubmit=event=>{
   byId('global-champion-status').textContent=name?'':'자동완성 목록에서 챔피언을 선택하세요.';
   if(name)openChampion(name);
 };
-byId('open-find').onclick=()=>{byId('find').open=true;};
+byId('open-find').onclick=()=>{byId('find').open=true;byId('account').focus();};
+for(const [id,tab] of [['tab-summary','summary'],['tab-training','training'],['tab-notices','notices']])byId(id).onclick=()=>showMainTab(tab);
+byId('brand-home').onclick=e=>{e.preventDefault();gotoAnalysis(accountMode);resetPage();};
 
 function validatedSnapshot(data){
   if(!data||!Array.isArray(data.profiles)||!data.profiles.length||data.profiles.length>100)throw Error('올바른 records.json 파일이 아닙니다.');
@@ -1300,15 +1317,14 @@ function applySnapshot(data,merge=false){
 }
 
 byId('pool').checked=true;
-if(labSelected.size)chooseMode('lab');
+gotoAnalysis(labSelected.size?'lab':'profile-guide');
 render();
 
 
 // GitHub Pages is read-only for visitors. The administrator publishes the data file.
 if(location.protocol==='https:'||location.protocol==='http:'){
-  fetch('./records.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('전적 파일 '+r.status);return r.json();}).then(data=>{applySnapshot(data);byId('extension-status').textContent='웹 1.7.0 · 관리자 전적 반영 · 조회 전용';}).catch(()=>{byId('extension-status').textContent='웹 1.7.0 · 게시 전적 파일 로드 실패 · 내장 기록 표시 중';});
-  fetch('./notices.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{
-    if(!Array.isArray(data))return;const target=byId('notices');for(const node of target.querySelectorAll('details.notice-entry'))node.remove();
-    for(const n of data.slice(0,30)){if(!n||typeof n.title!=='string'||typeof n.body!=='string')continue;const d=element('details','','notice-entry');d.append(element('summary',(typeof n.date==='string'?n.date+' · ':'')+n.title),element('p',n.body));target.append(d);}
-  }).catch(()=>{});
+  fetch('./records.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('전적 파일 '+r.status);return r.json();}).then(data=>{applySnapshot(data);byId('extension-status').textContent='웹 1.7.3 · 관리자 전적 반영 · 조회 전용';}).catch(()=>{byId('extension-status').textContent='웹 1.7.3 · 게시 전적 파일 로드 실패 · 내장 기록 표시 중';});
+  fetch('./notices.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('공지 파일 로드 실패');return r.json();}).then(data=>GymNotices.set(data)).catch(()=>{document.getElementById('notice-list').append(element('p','공지 파일 로드 실패 · 내장 공지 표시 중','notice-empty'));});
 }
+
+GymNotices.init([{"date": "2026.12.06", "title": "1.7.3 분석 중심 탭 개편", "body": "등록 계정과 계정 증강 분석을 최상단에 배치하고 챔피언·증강 공략, 회원 현황, 헬스 클럽, 공지사항을 독립 탭으로 분리했습니다.", "category": "업데이트", "pinned": true, "id": "update-173"}, {"date": "2026.12.06", "title": "1.7.2 헬스 클럽 명칭 개편", "body": "회원 등급, 훈련 포인트(TP), 훈련 배지, 훈련 과제, 훈련 성과 등 헬스장 명칭으로 통일했습니다.", "category": "업데이트", "pinned": true, "id": "update-172"}, {"date": "2026.12.06", "title": "1.7.1 공지사항 게시판 업데이트", "body": "관리자 공지 작성·수정·삭제 및 상단 고정 기능을 추가했습니다.", "category": "업데이트", "pinned": true, "id": "update-171"}, {"date": "2026.12.06", "title": "1.7.0 헬스 클럽 성장 시스템 업데이트", "body": "회원 등급·훈련 포인트, 훈련 배지 50종, 일일 및 주간 훈련 과제, 헬스장 명예의 전당을 추가했습니다. 실제 확인한 경기 기록을 누적합니다."}, {"date": "2026.12.06", "title": "1.6.0 업데이트 안내", "body": "회원 카드 접기·펼치기, 증강 조합 실험실 및 챔피언 훈련 티어 추가. 계정 추가와 경기 갱신은 관리자가 진행하며 공개 웹은 조회 전용입니다."}]);

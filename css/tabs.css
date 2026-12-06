@@ -1,0 +1,18 @@
+/* Analysis-first navigation: one main panel visible at a time. */
+[hidden]{display:none!important}
+.topbar .main-tabs{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.main-tabs button{white-space:nowrap;font-weight:700;padding:.65rem .9rem;border:1px solid #415561;background:#192a35;color:#d5e1e4;border-radius:.4rem}
+.main-tabs button[aria-pressed="true"]{background:#a9efde;color:#122a32;border-color:#a9efde}
+#account-dock{border:1px solid #394f5a;background:#13222d;border-radius:.65rem;margin:1rem 0;padding:.8rem}
+#account-dock .section-title{margin:0 0 .5rem}
+#account-dock #players{display:flex;flex-wrap:wrap;gap:.4rem;margin:.45rem 0}
+#account-dock #players button{padding:.5rem .7rem}
+#account-dock #find{margin:.5rem 0}
+#account-dock #extension-status{margin:.4rem 0 0}
+#analysis-hero{min-height:0;padding:1rem 1.3rem;margin:.75rem 0;background-position:64% center}
+#analysis-hero h1{font-size:clamp(1.75rem,3vw,2.65rem);margin:.15rem 0}
+#analysis-hero .hero-line{font-size:.94rem;margin:.25rem 0}
+#analysis-hero .hero-facts{margin:.5rem 0}
+#analysis-hero .hero-search{margin:.5rem 0 0}
+#explore{margin-top:.7rem}
+@media(max-width:680px){.topbar{align-items:flex-start;flex-direction:column}.topbar .main-tabs{width:100%}.main-tabs button{font-size:.83rem;padding:.55rem .6rem}#analysis-hero{padding:.8rem}#account-dock{padding:.65rem}}

@@ -270,18 +270,17 @@ body { background: linear-gradient(#09101be8,#09101bf8 36rem),var(--hero-art) ce
 </style><main>
 <nav class="topbar" aria-label="페이지 탐색"><a class="brand" href="#"><span class="brand-mark" aria-hidden="true">✦</span> 증바람 헬스</a><div class="toplinks"><a href="#summary">계정 요약</a><a href="#explore">조합 탐색</a><a id="open-find" href="#find">계정 찾기</a></div></nav>
 <header class="hero"><p class="hero-kicker"><span class="rack-mark" aria-hidden="true"></span> 아수라장 훈련 기록</p><h1>증바람 헬스</h1><p class="hero-line">승률이 내려갈수록 원판이 무거워집니다.</p><p id="snapshot-date">한국 서버 · 2026년 12월 6일 조회</p><div class="hero-facts"><span><b id="hero-accounts"></b>계정</span><span><b id="hero-games"></b>경기 기록</span><span><b id="hero-sample"></b>계정별 최근 경기</span></div><form id="global-champion-form" class="hero-search"><div class="champion-combobox"><input id="global-champion" type="search" role="combobox" aria-autocomplete="list" aria-controls="global-champion-list" aria-expanded="false" autocomplete="off" placeholder="챔피언 검색 · 예: 벨코즈" aria-label="전체 챔피언 검색" required><ul id="global-champion-list" class="champion-menu" role="listbox" aria-label="전체 챔피언 후보" hidden></ul></div><button type="submit" class="primary">공략 보기</button><p id="global-champion-status" role="status"></p></form></header>
-<section id="summary"><div class="section-title gym-board"><div><h2>유저별 승률과 무게</h2><p>오늘 드는 무게 · 깃털부터 1000톤 원판까지</p></div><button id="refresh-all" class="primary" type="button">저장소 전적 불러오기</button></div><p id="refresh-status" role="status"></p><div class="sort-switch" role="group" aria-label="유저 승률 정렬"><button id="user-win-high" type="button" aria-pressed="true">승률 높은 순</button><button id="user-win-low" type="button" aria-pressed="false">승률 낮은 순</button></div><div id="overview"></div></section>
+<section id="summary"><div class="section-title gym-board"><div><h2>유저별 승률과 무게</h2><p>오늘 드는 무게 · 깃털부터 1000톤 원판까지</p></div><button id="refresh-all" class="primary" type="button">모든 계정 전적 갱신</button></div><p id="refresh-status" role="status"></p><div class="sort-switch" role="group" aria-label="유저 승률 정렬"><button id="user-win-high" type="button" aria-pressed="true">승률 높은 순</button><button id="user-win-low" type="button" aria-pressed="false">승률 낮은 순</button></div><div id="overview"></div></section>
 <details id="find"><summary>다른 Riot ID 찾기</summary>
 <form id="accounts">
 
 <div class="controls"><input id="account" type="search" aria-label="플레이어 이름 또는 Riot ID" list="account-options" maxlength="48" placeholder="예시 이름#KR1" required>
 <datalist id="account-options"></datalist>
 <button id="lookup" type="submit">계정 찾기</button>
-<button id="register" type="submit" class="primary">저장소에서 계정 추가</button></div>
+<button id="register" type="submit" class="primary">추가 및 전적 불러오기</button></div>
 </form>
-<p><button type="button" id="public-profile">공개 전적 사이트에서 검색</button> <label><button type="button" id="export-records">전적 JSON 내보내기</button> 전적 JSON 가져오기 <input type="file" id="import-records" accept=".json,application/json"></label></p>
-<p>GitHub Pages 전용 · 저장소 records.json 또는 직접 가져온 JSON 전적을 사용합니다. 실시간 자동 수집은 지원하지 않습니다.</p>
-<p id="account-status" role="status">Riot ID(이름#태그)를 입력하면 해당 계정의 아수라장 전적을 조회합니다.</p>
+<p><a href="./mayhem-refresh.zip" download>Chrome 전적 갱신 확장 프로그램 (1.4.0)</a></p>
+<p id="account-status" role="status">Riot ID(이름#태그)를 입력하면 공개 아수라장 전적을 조회합니다. 갱신은 Chrome 확장 프로그램 1.4.0을 사용합니다.</p>
 </details>
 <section id="explore"><div class="section-title"><h2>조합 탐색</h2><small id="stats"></small></div><div class="scope-switch" role="group" aria-label="탐색 범위"><button type="button" id="scope-public" aria-pressed="true">전체 공략</button><button type="button" id="scope-account" aria-pressed="false">계정 분석</button></div><nav id="players" aria-label="분석할 계정" hidden></nav><nav id="topics" class="explore-tabs" aria-label="분석 항목"><button type="button" data-topic="profile-guide">내 챔피언 공략</button><button type="button" data-topic="guide">챔피언 공략</button><button type="button" data-topic="ideas">도파민 조합</button><button type="button" data-topic="destiny">운명의 무기</button><button type="button" data-topic="pair">증강 TOP 4</button><button type="button" data-topic="tiers">챔피언별 등급</button><button type="button" data-topic="codex">증강 도감</button><button type="button" data-topic="set">증강 조합</button><button type="button" data-topic="item">챔피언별 아이템</button><button type="button" data-topic="champion">챔피언 무게</button><button type="button" data-topic="games">경기별 기록</button></nav><div class="controls filters"><input id="query" type="search" aria-label="챔피언·증강·아이템 검색" placeholder="챔피언·증강·아이템 검색" list="query-options" autocomplete="off"><datalist id="query-options"></datalist><label>보기 <select id="mode"><option value="guide" selected>챔피언 공략</option><option value="profile-guide">내 챔피언 공략</option><option value="ideas">도파민 조합 전체</option><option value="destiny">운명의 무기 첫 전설 아이템</option><option value="set">같이 고른 증강 조합</option><option value="pair">챔피언별 증강 TOP 4</option><option value="tiers">챔피언별 등급별 증강 순위</option><option value="codex">증강 도감</option><option value="build">챔피언 × 한 경기의 증강 전체</option><option value="champion">챔피언 승률과 무게</option><option value="augment">증강 선택 빈도</option><option value="games">경기별 기록</option><option value="item-frequency">아이템별 사용 횟수</option><option value="items">챔피언별 최종 아이템 빌드</option><option value="item-pairs">챔피언별 아이템 2개 조합</option><option value="mixed">챔피언별 증강 × 아이템</option><option value="full-mixed">챔피언별 전체 증강 × 최종 빌드</option><option value="item">챔피언별 아이템 사용 순위</option></select></label><div id="size-control" class="size-control" role="group" aria-label="증강 조합 크기" hidden><span>조합 크기</span><button type="button" data-size="2" aria-pressed="true">2개</button><button type="button" data-size="3" aria-pressed="false">3개</button><button type="button" data-size="4" aria-pressed="false">4개</button></div><div id="champion-control" class="champion-picker" hidden><label>챔피언 <select id="champion-filter"></select></label><div class="champion-combobox"><input id="champion-search" type="search" role="combobox" aria-controls="champion-options" aria-expanded="false" aria-autocomplete="list" aria-label="챔피언 빠른 검색" placeholder="챔피언 빠른 검색" autocomplete="off"><ul id="champion-options" class="champion-menu" role="listbox" aria-label="챔피언 후보" hidden></ul></div></div><label id="weight-control" hidden>정렬 <select id="weight-sort"><option value="light">승률 높은 순 · 가벼운 무게</option><option value="heavy">승률 낮은 순 · 무거운 무게</option><option value="played">많이 플레이한 순</option></select></label><label id="pool-control"><input id="pool" type="checkbox"> 계정 합산</label></div><div id="champion-sort-actions" class="sort-switch" role="group" aria-label="챔피언 승률 정렬" hidden><button id="champ-win-high" type="button" aria-pressed="true">승률 높은 순</button><button id="champ-win-low" type="button" aria-pressed="false">승률 낮은 순</button></div><div id="champion-context" class="champion-context" aria-live="polite" hidden></div><p id="note" aria-live="polite"></p><div id="guide" class="guide-grid" hidden></div><div id="source-links" class="source-links" hidden></div><div class="table" id="results-wrap"><table id="results-table" aria-describedby="note"><thead><tr><th id="rank-label" scope="col">순위</th><th scope="col">플레이어</th><th id="label" scope="col">조합</th><th id="count-label" scope="col">경기 수</th></tr></thead><tbody id="rows"></tbody></table></div><div id="result-nav" aria-label="결과 페이지"><button id="prev-page" type="button">이전</button><span id="page-count" aria-live="polite"></span><button id="next-page" type="button">다음</button></div></section>
 <dialog id="augment-detail" aria-labelledby="augment-title"><div class="detail-head"><div id="augment-head" class="detail-title"></div><form method="dialog"><button type="submit" aria-label="증강 상세 닫기">닫기</button></form></div><div id="augment-body"></div></dialog><details><summary>집계 기준</summary><p>PlayARAM.gg 전적에 표시된 아수라장(ARAM: Mayhem)만 계정별 최신순 50경기씩 집계했습니다. 같은 경기라도 여러 계정이 참여했다면 각 계정의 기록에 한 번씩 포함됩니다. 펜타킬 헤드라이너와 전용 스킬 강화(헤비·파워·스래시·둠)는 일반 증강 선택 및 조합 횟수에서 제외합니다. 아이템은 경기 종료 시 장착 기준이며, 슬롯 순서와 무관하게 같은 빌드로 집계합니다. 조합 재료는 해당 패치 Data Dragon 기준입니다. 공략·도감·증강 순위는 26.23 아수라장 증강 풀을 기준으로 표시합니다. 경기별 기록에는 당시 선택한 증강을 그대로 표시합니다. 무게(t)는 1000 × (1 − 승률)로 계산합니다. 승률 0%는 1000톤 원판, 100%는 0.0t 깃털입니다.</p></details></main>
@@ -300,7 +299,20 @@ try {
 const names=[...new Map([...extraAccounts,...defaultNames].map(name=>[name.normalize('NFC').toLocaleLowerCase(),name])).values()];
 const accountIdentity=value=>value.normalize('NFC').toLocaleLowerCase();
 function findAccount(value){
-  return names.find(name=>accountIdentity(name)===accountIdentity(value))||defaultNames.find(name=>accountIdentity(name.split('#')[0])===accountIdentity(value));
+  const exact=names.find(name=>accountIdentity(name)===accountIdentity(value));
+  const matches=names.filter(name=>accountIdentity(name.split('#')[0])===accountIdentity(value));
+  return exact||(matches.length===1?matches[0]:undefined);
+}
+function validRecord(game){
+  return game&&/^\d+$/.test(String(game.id))&&typeof game.champion==='string'&&game.champion.trim()&&/^\d+$/.test(String(game.championId))&&typeof game.win==='boolean'&&Array.isArray(game.augments)&&game.augments.every(a=>typeof a==='string')&&Array.isArray(game.items)&&game.items.every(i=>Array.isArray(i)&&i.length===2&&typeof i[0]==='string'&&typeof i[1]==='string');
+}
+function mergeRecords(oldRecords,newRecords){
+  const map=new Map();
+  for(const game of [...oldRecords,...newRecords])if(validRecord(game)){
+    const id=String(game.id);
+    if(!map.has(id))map.set(id,{...game,id,championId:String(game.championId)});
+  }
+  return [...map.values()].sort((a,b)=>a.id.length!==b.id.length?b.id.length-a.id.length:b.id.localeCompare(a.id)).slice(0,50);
 }
 const refreshKey='mayhem-refreshed-v1';
 try{
@@ -308,14 +320,15 @@ try{
   if(saved?.profiles?.length){
     const byPlayer=new Map(profiles.map(profile=>[accountIdentity(profile.player),profile]));
     for(const savedProfile of saved.profiles){
-      if(typeof savedProfile.player!=='string'||!Array.isArray(savedProfile.records)||!savedProfile.records.length||!savedProfile.records.every(validRecord))continue;
+      if(typeof savedProfile.player!=='string'||!Array.isArray(savedProfile.records)||!savedProfile.records.length)continue;
       const key=accountIdentity(savedProfile.player);
       const original=byPlayer.get(key);
-      if(!original||savedProfile.records.length>=original.records.length)byPlayer.set(key,savedProfile);
+      const records=mergeRecords(original?.records||[],savedProfile.records);
+      if(records.length)byPlayer.set(key,{...(original||savedProfile),records});
     }
     profiles.splice(0,profiles.length,...byPlayer.values());
     for(const profile of profiles)if(!names.some(name=>accountIdentity(name)===accountIdentity(profile.player)))names.push(profile.player);
-    byId('snapshot-date').textContent='한국 서버 · 마지막 기록 반영 '+saved.date;
+    if(saved.date)byId('snapshot-date').textContent='한국 서버 · 마지막 기록 반영 '+saved.date;
   }
 }catch{}
 function flattenedProfiles(){
@@ -366,23 +379,25 @@ byId('accounts').onsubmit=event=>{
     if(!existing&&!id){status.textContent='태그가 포함된 Riot ID를 입력하세요. 예시 이름#KR1';return;}
     const target=existing||value;
     field.value=target;
-    status.textContent=target+' 저장소에 등록된 전적을 확인합니다.';
+    status.textContent=target+' 전적을 갱신한 뒤 표시합니다.';
     startRefresh([target],status);
     return;
   }
-  if(existing){
+  if(existing&&profiles.some(p=>accountIdentity(p.player)===accountIdentity(existing))){
     selectPlayer(existing);
+    byId('mode').value='profile-guide';
     currentPage=1;
     status.textContent=player+' 계정의 기록을 표시합니다.';
     render();
     return;
   }
+  if(id){startRefresh([existing||value],status);return;}
   const suggestions=names.filter(name=>accountIdentity(name.split('#')[0]).includes(accountIdentity(value)));
   if(suggestions.length){
     status.textContent='등록된 계정 '+suggestions.join(', ')+'을 찾았습니다. 선택 기록에서 계정을 고르세요.';
     return;
   }
-  status.textContent=id?'등록된 계정이 없습니다. 공개 전적 사이트에서 검색하거나 저장소에서 계정 추가를 이용하세요.':'새 계정은 이름#태그를 입력한 뒤 저장소에서 계정 추가를 누르세요.';
+  status.textContent=id?'등록된 계정이 없습니다. 추가 및 전적 불러오기를 눌러 이 화면에서 조회하세요.':'새 계정은 이름#태그를 입력한 뒤 추가 및 전적 불러오기를 누르세요.';
 };
 
 function augmentSets(values,size,offset=0,chosen=[]){
@@ -809,14 +824,19 @@ function setupChampionSearch(inputId,listId,names,choose){
     }
     if(event.key==='Enter'&&!list.hidden){
       const exact=indexedChampion(input.value);
-      const index=selected>=0?selected:exact?suggestions.indexOf(exact):suggestions.length===1?0:-1;
+      const index=selected>=0?selected:exact&&suggestions.includes(exact)?suggestions.indexOf(exact):suggestions.length===1?0:-1;
       if(index>=0){event.preventDefault();chooseAt(index);}
     }
   };
 }
 function indexedChampion(name){
   const key=searchKey(name);
-  return Object.keys(allChampionData).find(value=>searchKey(value)===key||searchKey(allChampionData[value][1])===key);
+  const choices=Object.keys(allChampionData);
+  const exact=choices.find(value=>searchKey(value)===key||searchKey(allChampionData[value][1])===key);
+  if(exact)return exact;
+  if(!/^[ㄱ-ㅎᄀ-ᄒ]+$/.test(key))return;
+  const matches=choices.filter(value=>championInitials(value).normalize('NFKC')===key.normalize('NFKC'));
+  return matches.length===1?matches[0]:undefined;
 }
 function openChampion(name,mode='guide'){
   byId('mode').value=mode;
@@ -1082,7 +1102,7 @@ function render(){
     'item-frequency':'아이템을 하나씩 표시합니다. 같은 경기에서 같은 아이템은 한 번으로 집계합니다.',
     item:'선택한 챔피언으로 플레이한 경기 중 이 아이템을 최종 장착한 횟수입니다.'
   };
-  byId('note').textContent=!records.length?'이 계정의 전적이 없습니다. 저장소 전적 불러오기을 시도하세요.':!results.length?'검색 조건에 맞는 결과가 없습니다.':matchView?results.length+'경기 · 최근 경기순':weightView?results.length+'개 결과 · 승률이 낮을수록 무게가 증가합니다.':results.length+'개 결과 · 사용 횟수 내림차순. '+(descriptions[mode]||'');
+  byId('note').textContent=!records.length?'이 계정의 전적이 없습니다. 모든 계정 전적 갱신을 시도하세요.':!results.length?'검색 조건에 맞는 결과가 없습니다.':matchView?results.length+'경기 · 최근 경기순':weightView?results.length+'개 결과 · 승률이 낮을수록 무게가 증가합니다.':results.length+'개 결과 · 사용 횟수 내림차순. '+(descriptions[mode]||'');
   const totalPages=Math.max(1,Math.ceil(results.length/pageSize));
   currentPage=Math.min(currentPage,totalPages);
   const offset=(currentPage-1)*pageSize;
@@ -1334,91 +1354,118 @@ render();
 
 const refreshButton=byId('refresh-all');
 const refreshStatus=byId('refresh-status');
-let busy=false;
-// 같은 GitHub Pages 경로에 있는 전적 스냅샷
-const refreshEndpoint='./records.json';
-function validRecord(g){
- return g && typeof g.id==='string' && g.id.length>0 && typeof g.champion==='string' && typeof g.championId==='string' && typeof g.win==='boolean' && Array.isArray(g.augments)&&g.augments.every(a=>typeof a==='string')&&Array.isArray(g.items)&&g.items.every(i=>Array.isArray(i)&&i.length===2&&i.every(x=>typeof x==='string'));
+let requestId='';
+let refreshTimer;
+let activeStatus=refreshStatus;
+let batch=null;
+let refreshReady=false;
+function finishRefresh(message){
+  clearTimeout(refreshTimer);
+  requestId='';
+  batch=null;
+  refreshReady=false;
+  refreshButton.disabled=false;
+  byId('register').disabled=false;
+  byId('lookup').disabled=false;
+  activeStatus.textContent=message;
+  if(activeStatus!==refreshStatus)refreshStatus.textContent=message;
 }
-function validId(v){return typeof v==='string' && v.length<=48 && /^[^#,|\s][^#,|]*#[\p{L}\p{N}]{3,5}$/u.test(v);}
-function setBusy(value){busy=value;for(const id of ['refresh-all','register','import-records'])byId(id).disabled=value;}
-function acceptResults(results,focusPlayer){
-  const namesById=new Map(Object.entries(championIds).map(([name,id])=>[id,name]));
-  const errors=[];
-  let updated=0;
-  const existingSource=[];
-  for(const result of results){
-    if(!result||!validId(result.player))continue;
-    if(!Array.isArray(result.records)||!result.records.length||!result.records.every(validRecord)){errors.push(result.player+(result.error?' ('+result.error+')':''));continue;}
-    const old=profiles.find(profile=>accountIdentity(profile.player)===accountIdentity(result.player));
-    const canonical=old?.player||names.find(name=>accountIdentity(name)===accountIdentity(result.player))||result.player;
-    if(old&&result.records.every(g=>old.records.some(o=>o.id===g.id))){errors.push(result.player+' (새 경기 없음, 기존 기록 유지)');continue;}
-    const records=[...new Map([...result.records,...(old?.records||[])].reverse().map(g=>[g.id,g])).values()].sort((a,b)=>{const x=Number(a.id),y=Number(b.id);return Number.isSafeInteger(x)&&Number.isSafeInteger(y)?y-x:0;}).slice(0,50).map(game=>({...game,champion:namesById.get(String(game.championId))||game.champion}));
-    if(old)old.records=records;
-    else{
-      if(!names.some(name=>accountIdentity(name)===accountIdentity(canonical)))names.push(canonical);
-      profiles.push({player:canonical,url:'https://playaram.gg/ko/profile/kr/'+encodeURIComponent(result.player),records});
-      addTab(canonical);
-    }
-    if(focusPlayer&&accountIdentity(result.player)===accountIdentity(focusPlayer)){
-      selectPlayer(canonical);
-      byId('mode').value='profile-guide';
-      byId('query').value='';
-    }
-    if(result.sourceUpdate==='existing')existingSource.push(result.player);
-    updated++;
+function acceptResult(result,target,focus){
+  if(!result||typeof result.player!=='string'||accountIdentity(result.player)!==accountIdentity(target))throw Error('계정이 일치하지 않습니다.');
+  if(!Array.isArray(result.records)||!result.records.length)throw Error(result.error||'아수라장 기록이 없습니다.');
+  const namesById=new Map(Object.entries(championIds).map(([name,id])=>[String(id),name]));
+  const incoming=result.records.filter(validRecord).map(game=>({...game,champion:namesById.get(String(game.championId))||game.champion}));
+  if(!incoming.length)throw Error('유효한 경기 기록이 없습니다.');
+  const old=profiles.find(profile=>accountIdentity(profile.player)===accountIdentity(target));
+  const previous=old?.records||[];
+  const prevIds=new Set(previous.map(g=>String(g.id)));
+  const records=mergeRecords(previous,incoming);
+  const newCount=records.filter(g=>!prevIds.has(g.id)).length;
+  const newest=mergeRecords(previous,[])[0]?.id;
+  const newerCount=records.filter(g=>!prevIds.has(g.id)&&(!newest||g.id.length>String(newest).length||(g.id.length===String(newest).length&&g.id>String(newest)))).length;
+  if(old)old.records=records;
+  else{
+    profiles.push({player:target,url:'https://playaram.gg/ko/profile/kr/'+encodeURIComponent(target),records});
+    if(!names.some(name=>accountIdentity(name)===accountIdentity(target)))names.push(target);
+    if(!extraAccounts.some(name=>accountIdentity(name)===accountIdentity(target)))extraAccounts.push(target);
+    addTab(target);
   }
-  if(!updated)return '새로 반영할 전적이 없습니다. 기존 기록을 표시합니다.'+(errors.length?' '+errors.join(', '):'');
-  const date=new Intl.DateTimeFormat('ko-KR',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Seoul'}).format(new Date());
+  if(focus){
+    selectPlayer(old?.player||target);
+    byId('mode').value='profile-guide';
+    byId('query').value='';
+  }
   games=flattenedProfiles();
   rankings.clear();
   suggestionRecords=undefined;
+  const date=new Intl.DateTimeFormat('ko-KR',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Seoul'}).format(new Date());
   let saved=true;
-  try{localStorage.setItem(refreshKey,JSON.stringify({profiles,date}));}catch{saved=false;}
-  byId('snapshot-date').textContent='한국 서버 · 마지막 기록 반영 '+date;
+  try{
+    const previousDate=localStorage.getItem(refreshKey);
+    const lastDate=newCount||!old?date:JSON.parse(previousDate||'null')?.date;
+    localStorage.setItem(refreshKey,JSON.stringify({profiles,date:lastDate||null}));
+    localStorage.setItem(accountKey,JSON.stringify(extraAccounts));
+  }catch{saved=false;}
+  if(newCount)byId('snapshot-date').textContent='한국 서버 · 신규 기록 반영 '+date;
   renderOverview();
   resetPage();
-  return updated+'개 계정 전적 반영'+(existingSource.length?' · 원본 사이트에 이미 표시된 전적 사용: '+existingSource.join(', '):'')+(errors.length?' · 조회 실패: '+errors.join(', '):'')+(saved?'':' · 이번 화면에만 반영됨');
+  return {newCount,newerCount,sourceUpdate:result.sourceUpdate,saved};
 }
-async function startRefresh(players,status=refreshStatus){
- if(busy)return;
- setBusy(true);
- try{
-  if(location.protocol==='file:')throw Error('로컬 파일에서는 JSON 가져오기를 사용하세요.');
-  status.textContent='GitHub 저장소 전적 파일 확인 중…';
-  const response=await fetch(refreshEndpoint,{cache:'no-store',signal:AbortSignal.timeout(10000)});
-  if(!response.ok)throw Error('records.json 파일을 확인하세요 ('+response.status+')');
-  const data=await response.json();
-  if(!Array.isArray(data.profiles))throw Error('전적 파일 형식 오류');
-  const results=players.length?data.profiles.filter(p=>p&&typeof p.player==='string'&&players.some(n=>accountIdentity(n)===accountIdentity(p.player))):data.profiles;
-  if(!results.length)throw Error('저장소에 해당 계정이 없습니다. 공개 전적 사이트에서 확인하거나 JSON을 가져오세요.');
-  status.textContent=acceptResults(results,players.length===1?players[0]:'');
- }catch(error){status.textContent='저장소 전적 불러오기 실패: '+error.message;}
- finally{setBusy(false);}
+function advanceRefresh(){
+  if(!batch)return;
+  if(batch.index>=batch.players.length){
+    const {ok,total,latest,errors,warnings}=batch;
+    finishRefresh('조회 '+ok+'/'+batch.players.length+'개 계정 · 신규 경기 '+latest+'건'+(total>latest?' · 이전 누락 '+(total-latest)+'건':'')+(ok&&!total?' · 새 경기 없음 또는 원본 미반영':'')+(warnings.length?' · '+warnings.join(' / '):'')+(errors.length?' · 실패: '+errors.join(' / '):''));
+    return;
+  }
+  const target=batch.players[batch.index];
+  requestId=globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random();
+  refreshReady=false;
+  activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · 확장 프로그램 연결 중…';
+  refreshTimer=setTimeout(()=>finishRefresh('확장 프로그램 응답 없음. Chrome 확장 프로그램 1.4.0을 설치 또는 사용 설정한 뒤 페이지를 새로고침하세요.'),15000);
+  window.postMessage({type:'mayhem-refresh-request',id:requestId,players:[target]},location.origin==='null'?'*':location.origin);
 }
-refreshButton.onclick=()=>startRefresh([]);
-byId('export-records').onclick=()=>{
- const blob=new Blob([JSON.stringify({profiles},null,2)],{type:'application/json'});
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');a.href=url;a.download='records.json';a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
-byId('public-profile').onclick=()=>{
- const value=byId('account').value.trim().replace(/\s*#\s*/g,'#');
- const player=findAccount(value)||value;
- if(!validId(player)){byId('account-status').textContent='이름#태그를 입력하세요.';return;}
- window.open('https://playaram.gg/ko/profile/kr/'+encodeURIComponent(player),'_blank','noopener,noreferrer');
-};
-byId('import-records').onchange=async event=>{
- const file=event.target.files[0]; if(!file||busy)return;
- const status=byId('account-status');setBusy(true);
- try{
-  if(file.size>5000000)throw Error('파일은 5MB 이하만 지원합니다.');
-  const data=JSON.parse(await file.text());
-  const results=Array.isArray(data)?data:Array.isArray(data.profiles)?data.profiles:[data];
-  if(!results.length||!results.every(p=>p&&validId(p.player)&&Array.isArray(p.records)&&p.records.length&&p.records.every(validRecord)))throw Error('전적 JSON 형식이 올바르지 않습니다.');
-  status.textContent=acceptResults(results,results.length===1?results[0].player:'');
- }catch(error){status.textContent='가져오기 실패: '+error.message;}
- finally{event.target.value='';setBusy(false);}
-};
+function nextRefresh(){
+  clearTimeout(refreshTimer);
+  requestId='';
+  refreshReady=false;
+  batch.index++;
+  advanceRefresh();
+}
+function startRefresh(players,status=refreshStatus){
+  if(batch){status.textContent='전적을 갱신 중입니다. 완료 후 다시 눌러주세요.';return;}
+  const clean=[...new Map(players.filter(name=>typeof name==='string'&&/^.{1,40}#[\p{L}\p{N}]{3,5}$/u.test(name)).map(name=>[accountIdentity(name),name])).values()];
+  if(!clean.length){status.textContent='유효한 Riot ID가 없습니다.';return;}
+  activeStatus=status;
+  batch={players:clean,index:0,ok:0,total:0,latest:0,errors:[],warnings:[]};
+  refreshButton.disabled=true;
+  byId('register').disabled=true;
+  byId('lookup').disabled=true;
+  advanceRefresh();
+}
+refreshButton.onclick=()=>startRefresh(names.filter(name=>name.includes('#')));
+window.addEventListener('message',event=>{
+  if(event.source!==window||event.origin!==location.origin||!batch||!requestId||event.data?.id!==requestId)return;
+  const target=batch.players[batch.index];
+  if(event.data.type==='mayhem-refresh-ready'){
+    if(refreshReady)return;
+    refreshReady=true;
+    if(event.data.version!=='1.4.0'&&!batch.warnings.includes('확장 프로그램 1.4.0 업데이트 권장'))batch.warnings.push('확장 프로그램 1.4.0 업데이트 권장');
+    clearTimeout(refreshTimer);
+    activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · PlayARAM.gg에서 갱신 및 조회 중…'+(event.data.version?' (v'+event.data.version+')':'');
+    refreshTimer=setTimeout(()=>finishRefresh(target+' 갱신 시간 초과. 이미 반영된 기록은 유지됩니다. PlayARAM.gg에서 원본을 확인한 뒤 다시 시도하세요.'),180000);
+  }else if(event.data.type==='mayhem-refresh-response'){
+    const result=event.data.result;
+    try{
+      if(result?.error)throw Error(result.error);
+      const data=acceptResult(result?.results?.[0],target,batch.players.length===1);
+      batch.ok++;
+      batch.total+=data.newCount;
+      batch.latest+=data.newerCount;
+      if(!data.saved)batch.warnings.push(target+' 저장 실패(현재 화면만 반영)');
+      if(data.sourceUpdate!=='changed')batch.warnings.push(target+' 원본 최신화 미확인 (표시 전적 사용)');
+    }catch(error){batch.errors.push(target+' ('+String(error?.message||error)+')');}
+    nextRefresh();
+  }
+});
 </script></html>

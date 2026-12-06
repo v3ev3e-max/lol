@@ -1,0 +1,4 @@
+외부 등급은 사용 허가된 원본 데이터가 있을 때 champion-augment-ranks.json에 입력합니다. 현재 파일은 빈 상태이며 증바GG 원본 등급은 포함되어 있지 않습니다.
+형식: {"source":"제공처", "patch":"26.23", "champions":{"챔피언 숫자 ID":[{"id":"증강 ID", "rank":"S", "pickRate":숫자, "winRate":숫자, "games":정수}]}}
+숫자는 예시 형식이며 실측 수치를 입력하세요. rank는 OP,S,A,B,C,D를 지원합니다. pickRate, winRate, games는 선택 사항입니다. 챔피언 ID 대신 한글 이름, 증강 ID 대신 name도 지원합니다.
+내장 추천은 기존 ARAM Mayhem CC BY 4.0 조합의 자체 분류이며 증바GG 통계 등급이 아닙니다.

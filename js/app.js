@@ -236,7 +236,8 @@ function augmentChip(name,id=augmentAliases[name]){
   const chip=element(entry?'button':'span','','combo-chip');
   const icon=augmentIcon(name,id);
   if(icon){chip.className+=' has-icon';chip.append(icon);}
-  chip.append(name);
+  chip.append(element('span',name,'chip-label'));
+  if(Array.from(String(name)).length>=12)chip.classList.add('chip-long');
   if(entry){
     chip.type='button';
     chip.className+=' augment-trigger';
@@ -553,28 +554,39 @@ function renderLicensedGuide(name,search=''){
   const root=byId('guide'), data=allChampionData[name]; if(!data)return;
   const local=games.filter(g=>g.champion===name), obs=statsOf(local);
   const slug=championSlugs[name];
-  const header=panel(name+' · 챔피언 증강 공략','공개 조합과 등록 원판 전적을 분리합니다. 전체 서버의 챔피언별 증강 승률·티어는 내장하지 않습니다.');
+  const header=panel(name+' · 챔피언 증강 공략','챔피언별 추천 등급을 우선 표시합니다. 공개 통계와 자체 추천은 구분합니다.');
   const links=element('div','','guide-source-actions');
-  if(slug)links.append(publicLink('증바GG 최신 챔피언별 티어·증강·빌드', 'https://jeungba.gg/champions/'+slug+'/'));
-  links.append(publicLink('공개 데이터 다운로드 (CC BY 4.0)','https://arammayhem.com/data/'));
+  if(slug)links.append(publicLink('증바GG 최신 챔피언별 S~D 전체 순위','https://jeungba.gg/champions/'+slug+'/'));
+  links.append(publicLink('공개 조합 데이터 (CC BY 4.0)','https://arammayhem.com/data/'));
   header.append(links);root.append(header);
-  const summary=panel('등록 원판 실전 분석',obs.n?obs.n+'경기 · 승률 '+percent(obs.rate)+(obs.n<10?' · 표본 부족':''):'이 챔피언의 등록 전적 없음');
   const tally=new Map();
   for(const g of local){const seen=new Set();for(const n of g.augments){const id=String(augmentAliases[n]??n);if(seen.has(id))continue;seen.add(id);const a=tally.get(id)||{n:0,w:0};a.n++;a.w+=g.win?1:0;tally.set(id,a);}}
   const builds=byChampionCombos.get(name)||[];
-  const tagged=new Map();for(const [,augments,types] of builds)for(const n of augments){const id=String(augmentAliases[n]??n);if(!tagged.has(id))tagged.set(id,new Set());types.forEach(t=>tagged.get(id).add(t));}
-  const filter=selectField([['observed','등록 전적 선택 횟수순'],['public','전체 공개 선택률순'],['name','증강 이름순']],'증강 정렬');
-  const scope=selectField([['all','전체 현행 증강'],['observed','등록 전적에서 선택한 증강'],['combo','공개 조합에 포함된 증강']],'표시 범위');
-  const controls=element('div','','controls');controls.append(filter,scope);summary.append(controls,element('p','선택 횟수 및 승률은 등록 원판의 해당 챔피언 경기만 집계합니다. 전체 선택률은 챔피언별 수치가 아니며, 미관측은 등장 불가를 뜻하지 않습니다. 10회 미만 선택의 승률은 숨깁니다.'));const grid=element('div','','guide-rarity-grid');summary.append(grid);root.append(summary);
-  function draw(){grid.replaceChildren();for(const [rarity,label] of [['prismatic','프리즘'],['gold','골드'],['silver','실버']]){
-    const card=element('section','','guide-rarity');
-    const entries=Object.entries(augmentCatalog).filter(([id,[n,r,active]])=>active&&r===rarity&&lookupText(n,search)&&(scope.value==='all'||(scope.value==='observed'?tally.has(id):tagged.has(id))));
-    entries.sort(([a,[an]],[b,[bn]])=>(filter.value==='name'?0:filter.value==='public'?(publicAugmentRates[b]??-1)-(publicAugmentRates[a]??-1):(tally.get(b)?.n||0)-(tally.get(a)?.n||0))||an.localeCompare(bn,'ko'));
-    card.append(element('h4',label+' · '+entries.length+'개'));
-    const rows=element('div','','guide-augment-rows');
-    for(const [id,[n]] of entries){const count=tally.get(id),tags=tagged.get(id),r=element('div','','guide-augment-row');const left=element('div','','guide-augment-name');left.append(augmentChip(n,id));if(tags?.size)left.append(element('small',[...tags].map(t=>comboTypes[t]).filter(Boolean).join(' · ')||'공개 조합'));const right=element('div','','guide-augment-metrics');right.append(element('span',count?count.n+'회 · '+(100*count.n/obs.n).toFixed(1)+'%':'미관측'),element('small',count?.n>=10?'등록 승률 '+(100*count.w/count.n).toFixed(1)+'%':count?'승률 표본 부족':'등록 승률 미집계'),element('small',publicAugmentRates[id]===undefined?'전체 선택률 미집계':'전체 선택률 '+publicAugmentRates[id].toFixed(1)+'%'));r.append(left,right);rows.append(r);}
-    if(!entries.length)rows.append(element('p','해당 증강 없음'));card.append(rows);grid.append(card);
-  }}filter.onchange=scope.onchange=draw;draw();
+  const recommendations=GuideRank.fromCombos(builds,augmentAliases,augmentCatalog);
+  const guide=panel('등급별 추천 증강','S: 공개 고점 조합 · A: 공개 실전 조합 · B: 기타 단일 조합 · 조건부: 복합/특수 조합 · 주의: 함정 사례. 자체 분류이며 증바GG 통계 등급이 아닙니다.');
+  const status=element('p','','guide-rank-status');guide.append(status);
+  const filter=selectField([['rank','추천 등급순'],['public','전체 공개 선택률순'],['name','증강 이름순']],'증강 정렬');
+  const scope=selectField([['recommend','추천 증강'],['all','전체 현행 증강'],['local','등록 원판 실전 기록']],'표시 범위');
+  const controls=element('div','','controls');controls.append(filter,scope);guide.append(controls);
+  const grid=element('div','','guide-rarity-grid');guide.append(grid);root.append(guide);
+  let external=null,source=null;
+  function draw(){grid.replaceChildren();
+    const ranked=external||recommendations;
+    status.textContent=external?source+' · '+ranked.size+'개 챔피언별 등급':'자체 공개 조합 추천 '+ranked.size+'개 · 증바GG 원본 전체 등급 미연동';
+    for(const [rarity,label] of [['prismatic','프리즘'],['gold','골드'],['silver','실버']]){
+      const card=element('section','','guide-rarity');
+      const entries=Object.entries(augmentCatalog).filter(([id,[n,r,active]])=>active&&r===rarity&&lookupText(n,search)&&(scope.value==='all'||(scope.value==='local'?tally.has(id):ranked.has(id))));
+      entries.sort(([a,[an]],[b,[bn]])=>(filter.value==='name'?0:filter.value==='public'?(publicAugmentRates[b]??-1)-(publicAugmentRates[a]??-1):GuideRank.order(ranked.get(a)?.rank)-GuideRank.order(ranked.get(b)?.rank))||an.localeCompare(bn,'ko'));
+      card.append(element('h4',label+' · '+entries.length+'개'));const rows=element('div','','guide-augment-rows');
+      for(const [id,[n]] of entries){const count=tally.get(id),rec=ranked.get(id),r=element('div','','guide-augment-row'),left=element('div','','guide-augment-name'),right=element('div','','guide-augment-metrics');left.append(augmentChip(n,id));
+        if(scope.value==='local'){right.append(element('span',count.n+'회 · '+(100*count.n/obs.n).toFixed(1)+'%'),element('small',count.n>=10?'등록 승률 '+(100*count.w/count.n).toFixed(1)+'%':'승률 표본 부족'));}
+        else {if(rec){const badge=element('span',rec.rank==='conditional'?'조건부':rec.rank==='warning'?'주의':rec.rank+'랭크','guide-rank-badge rank-'+rec.rank);right.append(badge);if(rec.note)left.append(element('small',rec.note));if(external){if(rec.pickRate!=null)right.append(element('small','챔피언 선택률 '+rec.pickRate.toFixed(1)+'%'));if(rec.winRate!=null)right.append(element('small','챔피언 승률 '+rec.winRate.toFixed(1)+'%'));if(rec.games!=null)right.append(element('small','표본 '+rec.games.toLocaleString('ko-KR')+'건'));}}else right.append(element('small','추천 등급 미제공'));if(!external&&publicAugmentRates[id]!==undefined)right.append(element('small','전체 선택률 '+publicAugmentRates[id].toFixed(1)+'%'));}
+        r.append(left,right);rows.append(r);}
+      if(!entries.length)rows.append(element('p',scope.value==='recommend'?'이 등급의 내장 추천 없음 · 원본 공략 참고':'해당 증강 없음'));card.append(rows);grid.append(card);
+    }
+  }
+  filter.onchange=scope.onchange=draw;draw();
+  GuideRank.load().then(data=>{if(!guide.isConnected)return;const found=GuideRank.forChampion(data,name,allChampionData[name][0],augmentAliases,augmentCatalog);if(found.size){external=found;source=data.source+' · 패치 '+data.patch;guide.querySelector('p').textContent='제공된 챔피언별 원본 등급을 표시합니다. 선택률, 승률 및 표본은 데이터에 있는 값만 표시합니다.';draw();}}).catch(()=>{});
   const matches=builds.filter(([,a,t])=>!search||a.some(n=>lookupText(n,search))||t.some(n=>lookupText(comboTypes[n]||n,search)));
   const combo=panel('공개 조합 사례 · '+matches.length+'개','ARAM Mayhem 제보 기반이며 승률 순위나 확정 추천이 아닙니다.');
   if(matches.length){const list=element('div','','licensed-grid');for(const row of matches)list.append(licensedCard(row,local));combo.append(list);}else combo.append(element('p',builds.length?'검색 조건에 맞는 조합 없음':'내장 공개 조합 없음 · 증바GG 원본 공략에서 확인하세요.'));
@@ -919,7 +931,7 @@ function render(){
     else if(destinyMode)renderDestiny(records,search);
     else if(isPublic){
       byId('guide').replaceChildren();
-      byId('note').textContent='챔피언별 공개 조합 · 등록 전적 · 전체 증강 목록을 구분하여 표시합니다.';
+      byId('note').textContent='챔피언별 추천 증강 · 공개 조합 · 등록 전적을 구분하여 표시합니다.';
       renderLicensedGuide(byId('champion-filter').value,search);
     }else renderGuide(records,search);
     if(extraMode)byId('source-links').replaceChildren();else renderSources(records[0]?.championId||championIds[byId('champion-filter').value]);
@@ -1412,10 +1424,10 @@ window.addEventListener('message',event=>{
   if(!supportedExtensions.has(event.data.version))return;
   extensionVerified=true;connectedExtension=event.data.version;
   if(!adminUnlocked)return;
-  byId('extension-status').textContent='웹 1.7.15 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+  byId('extension-status').textContent='웹 1.7.17 · 연결된 확장 프로그램 '+event.data.version+' ✓';
 });
 window.postMessage({type:'mayhem-refresh-probe',id:probeId},location.origin==='null'?'*':location.origin);
-setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.7.15 · 확장 프로그램 1.4.3 미확인 (설치/새로고침 필요)';},2500);
+setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.7.17 · 확장 프로그램 1.4.3 미확인 (설치/새로고침 필요)';},2500);
 function finishRefresh(message){
   clearTimeout(refreshTimer);
   requestId='';
@@ -1510,7 +1522,7 @@ window.addEventListener('message',event=>{
   if(event.data.type==='mayhem-refresh-ready'){
     if(refreshReady)return;
     refreshReady=true;extensionVerified=true;connectedExtension=event.data.version;
-    byId('extension-status').textContent='웹 1.7.15 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+    byId('extension-status').textContent='웹 1.7.17 · 연결된 확장 프로그램 '+event.data.version+' ✓';
     clearTimeout(refreshTimer);
     activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · PlayARAM.gg에서 갱신 및 조회 중…'+(event.data.version?' (v'+event.data.version+')':'');
     refreshTimer=setTimeout(()=>{if(batch.partial){batch.ok++;batch.warnings.push(target+' 우선 반영 유지 · 추가 수집 시간 초과');}else batch.errors.push(target+' (갱신 시간 초과)');nextRefresh();},240000);

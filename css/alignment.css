@@ -1,0 +1,80 @@
+/* 1.7.17 — responsive typography and alignment. No data or ranking changes. */
+:root { --text-compact: .78rem; --text-small: .72rem; }
+/* Keep grid/flex children shrinkable without hiding text. */
+:where(main,dialog,.admin-gate,.admin-panel) :where(h1,h2,h3,h4,p,small,strong,b,span,a,label,summary,li,td,th,button) { overflow-wrap:anywhere; word-break:normal; }
+:where(.section-title,.topbar,.main-tabs,.controls,.filters,.champion-picker,.guide-source-actions,.sort-switch,.source-links,.rpg-toolbar,.member-actions,.notice-admin-actions,.notice-toolbar,.detail-head,.detail-title,.champion-context,.combo-parts,.guide-value,.party-names) > * { min-width:0; max-width:100%; }
+:where(.guide-card,.guide-rarity,.guide-augment-row,.guide-augment-name,.guide-augment-metrics,.player-card,.rpg-member,.rpg-quest,.plate-catalog-card,.notice-row,.notice-body,.gym-stat,.lab-panel,.feature-row) { min-width:0; max-width:100%; }
+:where(button,a,summary) { white-space:normal; }
+:where(img,svg,video,canvas) { max-width:100%; }
+:where(input,select,textarea) { min-width:0; max-width:100%; }
+/* Separate the flexible label from fixed-size game icons. */
+.combo-chip { min-width:0; max-width:100%; white-space:normal; text-align:left; line-height:1.4; }
+.combo-chip .chip-label { min-width:0; max-width:100%; overflow-wrap:anywhere; word-break:keep-all; }
+.combo-chip.chip-long { font-size:.74rem; }
+.combo-chip .game-icon,.combo-chip .augment-icon { flex-shrink:0; }
+.guide-rarity-grid { align-items:start; gap:10px; }
+.guide-rarity { container-type:inline-size; padding:10px; margin:0; }
+.guide-rarity h4 { font-size:.9rem; line-height:1.35; }
+.guide-augment-row { grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); gap:8px; align-items:center; padding:9px 0; }
+.guide-augment-row:last-child { border-bottom:0; }
+.guide-augment-name,.guide-augment-metrics { min-width:0; max-width:100%; align-content:start; gap:3px; }
+.guide-augment-name .combo-chip { width:fit-content; min-height:32px; padding:4px 6px; align-items:center; font-size:.79rem; }
+.guide-augment-name .combo-chip.chip-long { font-size:.74rem; }
+.guide-augment-name small,.guide-augment-metrics small { font-size:.72rem; line-height:1.45; opacity:1; color:var(--muted); }
+.guide-augment-metrics { font-size:.77rem; font-variant-numeric:tabular-nums; }
+.guide-rank-badge { max-width:100%; padding:3px 6px; font-size:.76rem; line-height:1.35; text-align:center; white-space:normal; }
+@container (max-width:290px) {
+ .guide-augment-row { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:5px; }
+ .guide-augment-name .combo-chip { font-size:.75rem; padding:4px; gap:4px; }
+ .guide-augment-name .combo-chip.chip-long { font-size:.71rem; }
+ .guide-augment-metrics small,.guide-augment-name small { font-size:.69rem; }
+ .guide-rank-badge { font-size:.72rem; padding:3px 5px; }
+}
+/* Compact card metadata, preserving full names and exact numeric values. */
+#players .rank-name,#players .rank-joke,.player-card h3,.plate-catalog-card strong,.rpg-quest strong,.notice-title { overflow-wrap:anywhere; line-height:1.4; }
+#players .rank-name { font-size:clamp(.78rem,1.15vw,.88rem); }
+#players .rank-weight { font-size:clamp(.83rem,1.3vw,1rem); white-space:normal; text-align:right; }
+#players .rank-joke { font-size:.74rem; }
+#players .rank-plate-art { max-width:100%; }
+#overview .player-card,.rpg-grid>* { align-content:start; }
+.plate-actual-weight { font-size:clamp(.6rem,.95vw,.88rem); max-width:90%; }
+.tier-list li { grid-template-columns:1.5rem minmax(0,1fr) minmax(0,max-content); }
+.tier-picks,.guide-count,.weight-ratio,.party-caption { overflow-wrap:anywhere; }
+#results-table th { white-space:normal; line-height:1.35; }
+#results-table td { line-height:1.5; }
+#results-table td .combo-chip.chip-long { font-size:.72rem; }
+#results-table .party-name { line-height:1.45; }
+.notice-row { align-items:center; }
+.notice-title { line-height:1.45; }
+.notice-body { overflow-wrap:anywhere; white-space:pre-wrap; }
+.notice-admin-panel textarea { width:100%; resize:vertical; }
+#augment-detail,.admin-gate,.admin-panel { max-width:calc(100vw - 24px); }
+.detail-title h2 { font-size:clamp(1rem,3.8vw,1.25rem); line-height:1.35; }
+.detail-head > button { flex-shrink:0; }
+@media(max-width:1050px){
+ .guide-rarity-grid { grid-template-columns:minmax(0,1fr); }
+ .guide-augment-row { grid-template-columns:minmax(0,1.8fr) minmax(0,1fr); }
+}
+@media(max-width:680px){
+ .guide-rarity { padding:9px; }
+ .guide-augment-row { grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); }
+ #results-table thead tr { display:table-row; padding:0; border:0; }
+ #results-table thead th { white-space:normal; overflow-wrap:anywhere; padding:0; }
+ #results-table tbody td,#results-table tbody td:last-child { overflow-wrap:anywhere; }
+ #results-table.match-table tbody td:last-child { white-space:normal; }
+ .topbar .brand { white-space:normal; }
+ #result-nav { gap:7px; }
+ .guide-source-actions>* { flex:1 1 100%; }
+ .notice-row { grid-template-columns:26px minmax(0,1fr) minmax(48px,64px); }
+ .notice-title { font-size:.78rem; }
+ .rpg-quest strong { font-size:.88rem; }
+ .admin-panel .controls>* { min-width:0; max-width:100%; flex:1 1 100%; }
+ .detail-head { flex-wrap:wrap; }
+}
+@media(max-width:360px){
+ #players .rank-weight { text-align:left; }
+ .guide-augment-row { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); }
+ .guide-augment-name .combo-chip .augment-icon { --icon-size:1.3rem; }
+ .guide-augment-name .combo-chip { gap:4px; }
+ .guide-rank-status,.guide-source-actions,.guide-rarity p { font-size:.76rem; }
+}

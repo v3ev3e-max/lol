@@ -1,0 +1,9 @@
+/* Ranking adapter. Editorial labels are never represented as measured statistics. */
+const GuideRank=(()=>{
+  const ranks=['OP','S','A','B','C','D','conditional','warning'];
+  const order=r=>{const i=ranks.indexOf(r);return i<0?99:i;};
+  function fromCombos(builds,aliases,catalog){const out=new Map();for(const [,names,tags] of builds){for(const name of names){const id=String(aliases[name]??'');if(!catalog[id]?.[2])continue;let rank,note;if(tags.includes('trap')){rank='warning';note='주의 사례';}else if(names.length>1||tags.includes('blackTech')||tags.includes('entertainment')){rank='conditional';note='조합 조건: '+names.join(' + ');}else if(tags.includes('god')){rank='S';note='공개 고점 사례';}else if(tags.includes('strong')){rank='A';note='공개 실전 사례';}else{rank='B';note='공개 단일 조합 사례';}const prev=out.get(id);if(!prev||order(rank)<order(prev.rank))out.set(id,{rank,note});}}return out;}
+  function forChampion(data,name,id,aliases,catalog){const out=new Map();if(!data||typeof data.source!=='string'||!data.source.trim()||typeof data.patch!=='string'||!data.patch.trim())return out;const rows=data.champions?.[id]??data.champions?.[name];if(!Array.isArray(rows))return out;for(const row of rows){if(!row||typeof row!=='object')continue;const key=String(row.id??aliases[row.name]??'');if(!catalog[key]?.[2]||!ranks.slice(0,6).includes(row.rank))continue;const r={rank:row.rank};for(const k of ['pickRate','winRate','games'])if(typeof row[k]==='number'&&Number.isFinite(row[k])&&row[k]>=0&&(k==='games'?Number.isInteger(row[k]):row[k]<=100))r[k]=row[k];out.set(key,r);}return out;}
+  let promise;function load(){return promise||(promise=fetch('./champion-augment-ranks.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('rank data');return r.json();}).catch(()=>null));}
+  return {order,fromCombos,forChampion,load};
+})();

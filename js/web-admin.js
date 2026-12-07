@@ -14,8 +14,8 @@
  function controls(on){
    adminUnlocked=on;
    for(const id of ['admin-panel','dock-admin','register','extension-download','notice-admin-panel'])$(id).hidden=!on;
-   $('admin-open').textContent=on?'관리자 메뉴':'관리자 로그인';
-   status('extension-status',on?(extensionVerified?'웹 1.7.27 · 확장 프로그램 '+connectedExtension+' 연결':'웹 1.7.27 · 확장 프로그램 1.4.8 권장 · 연결 확인 필요'):'웹 1.7.27 · 조회 전용');
+   $('admin-open').textContent='관리자 설정';
+   status('extension-status',on?(extensionVerified?'웹 1.8.0 · 확장 프로그램 '+connectedExtension+' 연결':'웹 1.8.0 · 확장 프로그램 1.4.8 권장 · 연결 확인 필요'):'웹 1.8.0 · 조회 전용');
  }
  function save(kind,data){
    if(!adminUnlocked)return false;
@@ -122,7 +122,7 @@
  setInterval(refreshPublic,45000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(adminUnlocked)checkPublishing();else refreshPublic();}});
  window.addEventListener('focus',()=>{if(adminUnlocked)checkPublishing();else refreshPublic();});
- $('admin-open').onclick=()=>{if(adminUnlocked){$('admin-panel').scrollIntoView({behavior:'smooth'});return;}$('admin-gate').hidden=!$('admin-gate').hidden;if(!$('admin-gate').hidden)$('admin-password').focus();};
+ $('admin-open').onclick=()=>{showMainTab('admin');navigateTab('admin');if(!adminUnlocked)$('admin-password').focus();};
  async function login(){
    if(busy||adminUnlocked)return;
    busy=true;status('admin-login-status','전적 및 공지 불러오는 중…');
@@ -142,6 +142,6 @@
    if(busy||batch||publishing){status('admin-file-status','작업이 끝난 뒤 로그아웃하세요.');return;}
    if(!confirm('로그아웃하면 공개 전적으로 돌아갑니다. 임시 작업은 다음 로그인에서 복원됩니다.'))return;
    setSession(false);controls(false);WebNoticeEditor.close();applySnapshot(published.records);GymNotices.set(published.notices);
-   status('admin-file-status','');$('admin-gate').hidden=true;refreshPublic();
+   status('admin-file-status','');$('admin-gate').hidden=false;refreshPublic();
  };
 })();

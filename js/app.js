@@ -54,7 +54,7 @@ const tabs=[];
 function addTab(name){
   const button=document.createElement('button');
   button.textContent=name||'전체';
-  button.onclick=()=>{selectPlayer(name);gotoAnalysis(accountMode);resetPage();navigateTab('account');};
+  button.onclick=()=>{selectPlayer(name);gotoAnalysis('games');resetPage();navigateTab('account');};
   byId('players').append(button);
   tabs.push([name,button]);
   if(name){
@@ -83,7 +83,7 @@ byId('accounts').onsubmit=event=>{
   }
   if(existing&&profiles.some(p=>accountIdentity(p.player)===accountIdentity(existing))){
     selectPlayer(existing);
-    gotoAnalysis('profile-guide');
+    gotoAnalysis('games');navigateTab('account');
     currentPage=1;
     status.textContent=player+' 원판의 기록을 표시합니다.';
     render();
@@ -833,31 +833,26 @@ function guideModeAvailable(mode){
   return true;
 }
 function supportedMode(mode){return guideModeAvailable(mode)&&[...byId('mode').options].some(o=>o.value===mode)?mode:'guide';}
-let activeMainTab='account';
+let activeMainTab='home';
 let publicMode='guide';
-let accountMode='profile-guide';
+let accountMode='games';
 let championChoices=[];
 function showMainTab(tab){
   activeMainTab=tab;
   const analysis=tab==='account'||tab==='guide';
-  byId('account-dock').hidden=tab!=='account';
-  byId('account-ranking').hidden=tab!=='account';
-  byId('analysis-hero').hidden=tab!=='account';
-  byId('analysis-tools').hidden=tab!=='account';
-  byId('explore').hidden=!analysis;
-  byId('summary').hidden=tab!=='summary';
-  byId('rpg-zone').hidden=tab!=='training';
+  for(const [id,visible] of [['home-page',tab==='home'],['analysis-hero',tab==='home'],['account-dock',tab==='account'],['explore',analysis],['collection-nav',tab==='summary'||tab==='training'],['summary',tab==='summary'],['rpg-zone',tab==='training'],['notices',tab==='notices'],['admin-page',tab==='admin']])byId(id).hidden=!visible;
   if(tab==='training')GymRPGUI.syncDay();
-  byId('notices').hidden=tab!=='notices';
-  for(const [id,value] of [['scope-account','account'],['scope-public','guide'],['tab-summary','summary'],['tab-training','training'],['tab-notices','notices']])byId(id).setAttribute('aria-pressed',String(tab===value));
-  byId('explore-heading').textContent=tab==='guide'?'챔피언·증강 공략':'원판 증강 분석';
+  if(tab==='admin'&&!adminUnlocked)byId('admin-gate').hidden=false;
+  for(const [id,value] of [['tab-home','home'],['scope-account','account'],['scope-public','guide'],['tab-summary','summary'],['tab-notices','notices'],['admin-open','admin'],['collection-summary','summary'],['collection-training','training']])byId(id).setAttribute('aria-pressed',String(tab===value||(id==='tab-summary'&&tab==='training')));
+  byId('explore-heading').textContent=tab==='guide'?'챔피언 공략':'전적 검색';
+  document.body.dataset.page=tab;
 }
-const mainRoutes={account:'account',guide:'guide',summary:'summary',training:'training',notices:'notices'};
+const mainRoutes={home:'home',account:'account',guide:'guide',summary:'summary',training:'training',notices:'notices',admin:'admin'};
 function navigateTab(tab,replace=false){
   const hash='#'+mainRoutes[tab];if(location.hash!==hash){try{history[replace?'replaceState':'pushState'](null,'',hash);}catch{location.hash=hash;}}
-  const section=byId(({account:'explore',guide:'explore',summary:'summary',training:'rpg-zone',notices:'notices'})[tab]);if(section)requestAnimationFrame(()=>section.scrollIntoView({block:'start',behavior:'auto'}));
+  window.scrollTo({top:0,behavior:'auto'});
 }
-function routeMain(){const tab=location.hash.slice(1);if(!Object.hasOwn(mainRoutes,tab))return;if(tab==='guide'||tab==='account'){gotoAnalysis(tab==='guide'?'guide':accountMode);resetPage();}else showMainTab(tab);}
+function routeMain(){const raw=location.hash.slice(1);const tab=raw==='explore'?'guide':Object.hasOwn(mainRoutes,raw)?raw:'home';if(tab==='guide'||tab==='account'){gotoAnalysis(tab==='guide'?(raw==='explore'&&labSelected.size?'lab':'guide'):accountMode);resetPage();}else showMainTab(tab);}
 window.addEventListener('popstate',routeMain);window.addEventListener('hashchange',routeMain);
 function gotoAnalysis(mode){
   mode=supportedMode(mode);chooseMode(mode);showMainTab(publicModes.has(mode)?'guide':'account');
@@ -870,6 +865,7 @@ function render(){
   else accountMode=mode;
   if(activeMainTab==='account'||activeMainTab==='guide')showMainTab(isPublic?'guide':'account');
   byId('players').hidden=false;
+  byId('record-account').value=player;
   for(const option of byId('mode').options){
     const hide=publicModes.has(option.value)!==isPublic||!guideModeAvailable(option.value);
     option.hidden=hide;
@@ -1315,8 +1311,21 @@ function renderAccountRanking(){
   byId('account-ranking-label').textContent='등록 원판 '+ranked.length+'장 · 중량 높은 순';
 
 }
+function renderHome(){
+  const ranked=profiles.map(p=>({p,w:trainingWeight(p.records)})).sort((a,b)=>(b.p.records.length>=10)-(a.p.records.length>=10)||(b.w??-1)-(a.w??-1)||recentForm(b.p.records).losses-recentForm(a.p.records).losses||recentForm(b.p.records).lossStreak-recentForm(a.p.records).lossStreak||recentForm(b.p.records).latestLoss-recentForm(a.p.records).latestLoss||a.p.player.localeCompare(b.p.player,'ko'));
+  const measured=ranked.filter(x=>x.p.records.length>=10),all=profiles.flatMap(p=>p.records),fmt=w=>w==null?'—':w.toFixed(1)+'t';
+  const stats=byId('home-stats');stats.replaceChildren();
+  for(const [label,value] of [['등록 원판',profiles.length+'장'],['최중량',fmt(measured[0]?.w)],['평균 중량',fmt(measured.length?measured.reduce((n,x)=>n+x.w,0)/measured.length:null)]]){const card=element('div','','home-stat');card.append(element('small',label),element('strong',value));stats.append(card);}
+  const root=byId('home-ranks');root.replaceChildren();ranked.forEach(({p,w},i)=>{const row=element('button','','home-rank');row.type='button';row.append(element('span',p.records.length>=10?String(i+1):'—','home-rank-num'),GymPlates.image(p.records.length>=10?w:null,'home-plate'),element('span',p.player,'home-name'),element('strong',p.records.length>=10?fmt(w):'측정 대기','home-weight'));row.onclick=()=>openTraining(p.player);root.append(row);});
+  if(!ranked.length)root.append(element('p','등록 원판이 없습니다.'));
+  const recent=byId('home-recent');recent.replaceChildren();const seen=new Set();for(const g of trainingOrder(games)){if(seen.has(g.id))continue;seen.add(g.id);const row=element('button','','home-match '+(g.win?'home-win':'home-loss'));row.type='button';row.append(element('strong',g.win?'승리':'패배','home-result'));const icon=gameIcon('c'+g.championId);if(icon)row.append(icon);const names=element('span','','home-match-copy');names.append(element('strong',g.champion),element('small',g.player));row.append(names,element('span','전적 ›','home-go'));row.onclick=()=>openTraining(g.player);recent.append(row);if(seen.size===6)break;}
+  if(!seen.size)recent.append(element('p','최근 경기 기록이 없습니다.'));
+  const sel=byId('record-account');sel.replaceChildren(new Option('전체 원판',''),...ranked.map(x=>new Option(x.p.player,x.p.player)));sel.value=player;
+  const adminSel=byId('admin-account-select'),prior=adminSel.value;adminSel.replaceChildren(new Option('원판 선택',''),...ranked.map(x=>new Option(x.p.player,x.p.player)));adminSel.value=names.includes(prior)?prior:player;
+}
 function renderOverview(){
   renderAccountRanking();
+  renderHome();
   for(const p of profiles)GymRPG.update(p.player,p.records);
   GymRPGUI.render(profiles);
 byId('overview').replaceChildren();
@@ -1385,7 +1394,7 @@ setupChampionSearch('champion-search','champion-options',()=>championChoices,nam
 });
 for(const [id,target] of [['scope-public',()=>publicMode],['scope-account',()=>accountMode]]){
   byId(id).onclick=()=>{
-    gotoAnalysis(id==='scope-public'?'guide':target());
+    gotoAnalysis(id==='scope-public'?'guide':'games');
     byId('query').value='';
     byId('champion-filter').value='';
     resetPage();navigateTab(id==='scope-public'?'guide':'account');
@@ -1397,8 +1406,12 @@ byId('global-champion-form').onsubmit=event=>{
   byId('global-champion-status').textContent=name?'':'자동완성 목록에서 챔피언을 선택하세요.';
   if(name)openChampion(name);
 };
-for(const [id,tab] of [['tab-summary','summary'],['tab-training','training'],['tab-notices','notices']])byId(id).onclick=()=>{showMainTab(tab);navigateTab(tab);};
-byId('brand-home').onclick=e=>{e.preventDefault();gotoAnalysis(accountMode);resetPage();navigateTab('account');};
+for(const [id,tab] of [['tab-home','home'],['tab-summary','summary'],['collection-summary','summary'],['collection-training','training'],['tab-notices','notices']])byId(id).onclick=()=>{showMainTab(tab);navigateTab(tab);};
+byId('brand-home').onclick=e=>{e.preventDefault();showMainTab('home');navigateTab('home');};
+byId('home-collection').onclick=()=>{showMainTab('summary');navigateTab('summary');};
+byId('home-matches').onclick=()=>openTraining('');
+byId('record-account').onchange=e=>openTraining(e.target.value);
+byId('home-account-form').onsubmit=e=>{e.preventDefault();const v=byId('home-account').value.trim();const exact=findAccount(v);const matches=names.filter(n=>accountIdentity(n).includes(accountIdentity(v)));const found=exact||(matches.length===1?matches[0]:null);if(found){byId('home-account-status').textContent='';openTraining(found);}else byId('home-account-status').textContent=matches.length?'일치하는 원판: '+matches.join(', '):'등록된 원판이 없습니다.';};
 
 function validatedSnapshot(data){
   if(!data||!Array.isArray(data.profiles)||!data.profiles.length||data.profiles.length>100)throw Error('올바른 records.json 파일이 아닙니다.');
@@ -1426,7 +1439,7 @@ function applySnapshot(data,merge=false){
 }
 
 byId('pool').checked=true;
-gotoAnalysis(labSelected.size?'lab':'profile-guide');
+chooseMode(labSelected.size?'lab':'games');
 render();routeMain();
 
 const refreshButton=byId('refresh-all');
@@ -1445,10 +1458,10 @@ window.addEventListener('message',event=>{
   if(!supportedExtensions.has(event.data.version))return;
   extensionVerified=true;connectedExtension=event.data.version;
   if(!adminUnlocked)return;
-  byId('extension-status').textContent='웹 1.7.27 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+  byId('extension-status').textContent='웹 1.8.0 · 연결된 확장 프로그램 '+event.data.version+' ✓';
 });
 window.postMessage({type:'mayhem-refresh-probe',id:probeId},location.origin==='null'?'*':location.origin);
-setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.7.27 · 확장 프로그램 1.4.8 미확인 (설치/새로고침 필요)';},2500);
+setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.8.0 · 확장 프로그램 1.4.8 미확인 (설치/새로고침 필요)';},2500);
 function finishRefresh(message){
   clearTimeout(refreshTimer);
   requestId='';
@@ -1494,7 +1507,7 @@ function acceptResult(result,target,focus){
   }
   if(focus&&(!old||player!==old.player)){
     selectPlayer(old?.player||target);
-    gotoAnalysis('profile-guide');
+    if(activeMainTab!=='admin')gotoAnalysis('games');
     byId('query').value='';
   }
   games=flattenedProfiles();
@@ -1547,14 +1560,14 @@ function startRefresh(players,status=refreshStatus){
   advanceRefresh();
 }
 refreshButton.onclick=()=>startRefresh(profiles.map(p=>p.player));
-byId('refresh-selected').onclick=()=>{const target=player||findAccount(byId('account').value.trim());if(!target){refreshStatus.textContent='상단 원판 목록에서 갱신할 계정을 선택하세요.';return;}startRefresh([target]);};
+byId('refresh-selected').onclick=()=>{const target=byId('admin-account-select').value||findAccount(byId('account').value.trim())||player;if(!target){refreshStatus.textContent='갱신할 원판을 선택하세요.';return;}startRefresh([target]);};
 window.addEventListener('message',event=>{
   if(event.source!==window||event.origin!==location.origin||!batch||!requestId||event.data?.id!==requestId||!supportedExtensions.has(event.data.version))return;
   const target=batch.players[batch.index];
   if(event.data.type==='mayhem-refresh-ready'){
     if(refreshReady)return;
     refreshReady=true;extensionVerified=true;connectedExtension=event.data.version;
-    byId('extension-status').textContent='웹 1.7.27 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+    byId('extension-status').textContent='웹 1.8.0 · 연결된 확장 프로그램 '+event.data.version+' ✓';
     clearTimeout(refreshTimer);
     activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · PlayARAM.gg에서 갱신 및 조회 중…'+(event.data.version?' (v'+event.data.version+')':'');
     refreshTimer=setTimeout(()=>{if(batch.partial){batch.ok++;batch.warnings.push(target+' 우선 반영 유지 · 추가 수집 시간 초과');}else batch.errors.push(target+' (갱신 시간 초과)');nextRefresh();},480000);

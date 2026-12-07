@@ -1046,7 +1046,7 @@ function render(){
     const direction=weightSort==='light'?-1:1;
     results.sort((a,b)=>direction*(a.wins/a.count-b.wins/b.count)||b.count-a.count||a.parts[0].localeCompare(b.parts[0],'ko'));
   }
-  byId('stats').textContent='등록 경기 기록 '+records.length+'건 · 챔피언 '+new Set(records.map(game=>game.champion)).size+'종 · 증강 '+new Set(records.flatMap(game=>game.augments)).size+'종';
+  byId('stats').textContent=(player&&!isPublic?weightBreakdown(playerRecords,player)+' · ':'')+'등록 경기 기록 '+records.length+'건 · 챔피언 '+new Set(records.map(game=>game.champion)).size+'종 · 증강 '+new Set(records.flatMap(game=>game.augments)).size+'종';
   byId('label').textContent={games:'챔피언',champion:'챔피언',augment:'증강',set:'증강 조합',pair:'증강','item-frequency':'아이템 · 조합 재료',item:'아이템 · 조합 재료',items:'최종 아이템 빌드','item-pairs':'아이템 2개 조합',mixed:'증강 × 아이템','full-mixed':'전체 증강 × 최종 빌드'}[mode]||'조합';
   const descriptions={
     set:'선택한 크기의 증강 조합을 집계합니다. 2~4개 크기를 여러 개 선택할 수 있습니다.',
@@ -1276,8 +1276,8 @@ function weightBadge(wins,total){
   badge.append(mark,label+(total?' (승률 '+(100*wins/total).toFixed(1)+'%)':''));
   return badge;
 }
-function trainingWeight(records,name){if(!records.length)return null;const base=1000*records.filter(g=>!g.win).length/records.length;return name?Math.max(0,Math.round(base)-GymRPG.reduction(name).total):base;}
-function weightBreakdown(records,name){const base=trainingWeight(records);if(base===null)return '전적 없음';const rounded=Math.round(base),reduction=GymRPG.reduction(name).total;return '기본 '+rounded+'t · 누적 감량 -'+reduction+'t · 적용 -'+Math.min(rounded,reduction)+'t';}
+function trainingWeight(records,name){return GymRPG.weight(records,name).final;}
+function weightBreakdown(records,name){const w=GymRPG.weight(records,name);if(w.base===null)return '전적 없음';return '최근 '+w.count+'/20경기 '+w.rate.toFixed(1)+'% · 기본 '+w.base+'t · 적용 -'+w.applied+'t · 최종 '+w.final+'t';}
 function trainingOrder(records){return [...records].sort((a,b)=>String(b.id).length-String(a.id).length||String(b.id).localeCompare(String(a.id)));}
 function trainingBadge(records,name){
   const w=trainingWeight(records,name);
@@ -1326,14 +1326,14 @@ function trainingCard(records,name){
   return box;
 }
 function renderGymInsights(accounts){
-  const valid=accounts.filter(a=>a.records.length).sort((a,b)=>trainingWeight(a.records,a.profile.player)-trainingWeight(b.records,b.profile.player));
+  const valid=accounts.filter(a=>a.records.length>=10).sort((a,b)=>trainingWeight(a.records,a.profile.player)-trainingWeight(b.records,b.profile.player));
   const root=byId('gym-insights');root.replaceChildren();
   if(!valid.length)return;
   const heavy=valid.at(-1),light=valid[0],all=valid.flatMap(a=>a.records);
   for(const [label,value,description,cls] of [
     ['현재 최중량 원판',heavy.profile.player,trainingWeight(heavy.records,heavy.profile.player).toFixed(0)+'t · 랙 하중 1순위','heavy'],
     ['현재 최경량 원판',light.profile.player,trainingWeight(light.records,light.profile.player).toFixed(0)+'t · 가벼운 기록',''],
-    ['전체 원판 평균 중량',(valid.reduce((sum,a)=>sum+trainingWeight(a.records,a.profile.player),0)/valid.length).toFixed(0)+'t','원판별 감량 적용 중량 평균',''],
+    ['전체 원판 평균 중량',(valid.reduce((sum,a)=>sum+trainingWeight(a.records,a.profile.player),0)/valid.length).toFixed(0)+'t','최근 20경기 · 감량 적용 중량 평균',''],
     ['원판 보관 대장',valid.length+'장 / '+all.length+'건','원판별 최신 최대 50경기','']
   ]){
     const card=element('div','','gym-stat '+cls);card.append(element('small',label),element('strong',value),element('small',description));root.append(card);
@@ -1356,14 +1356,14 @@ function renderAccountRanking(){
     button.dataset.heavy=String(measured&&a.w>500);
     const name=element('span',a.name,'rank-name'),weight=element('strong',measured?a.w.toFixed(0)+'t':'측정 대기','rank-weight');
     const label=element('span',measured?(i===0?'최중량 · ':'')+title.split(' · ')[0]:'검수 대기','rank-title');
-    const stats=element('small',measured?'최근 10경기 '+a.form.losses+'패 · '+a.form.streak+(a.form.win?'연승':'연패'):'10경기부터 중량 측정','rank-joke');
+    const stats=element('small',measured?weightBreakdown(a.records,a.name):'10경기부터 중량 측정','rank-joke');
     if(measured)button.dataset.place=String(i+1);else delete button.dataset.place;button.title=title+' · '+joke+' · '+weightBreakdown(a.records,a.name);
     button.replaceChildren(element('span',measured?String(i+1):'—','rank-number'),GymPlates.image(measured?a.w:null,'rank-plate-art'),name,weight,label,stats);
     button.setAttribute('aria-label',a.name+' '+(measured?a.w.toFixed(0)+'t':'측정 대기')+' 원판 분석');
     rows.push(button);
   }
   root.replaceChildren(...(all?[all]:[]),...rows);
-  byId('account-ranking-label').textContent='등록 원판 '+ranked.length+'장 · 중량 높은 순';
+  byId('account-ranking-label').textContent='등록 원판 '+ranked.length+'장 · 최근 20경기 기준 중량순';
 
 }
 function latestPerPlate(records){const seen=new Set();return trainingOrder(records).filter(g=>{if(seen.has(g.player))return false;seen.add(g.player);return true;});}
@@ -1372,7 +1372,7 @@ function renderHome(){
   const measured=ranked.filter(x=>x.p.records.length>=10),all=profiles.flatMap(p=>p.records),fmt=w=>w==null?'—':w.toFixed(0)+'t';
   const stats=byId('home-stats');stats.replaceChildren();
   for(const [label,value] of [['등록 원판',profiles.length+'장'],['최중량',fmt(measured[0]?.w)],['평균 중량',fmt(measured.length?measured.reduce((n,x)=>n+x.w,0)/measured.length:null)]]){const card=element('div','','home-stat');card.append(element('small',label),element('strong',value));stats.append(card);}
-  const root=byId('home-ranks');root.replaceChildren();ranked.forEach(({p,w},i)=>{const row=element('button','','home-rank');row.type='button';if(p.records.length>=10)row.dataset.place=String(i+1);row.append(element('span',p.records.length>=10?String(i+1):'—','home-rank-num'),GymPlates.image(p.records.length>=10?w:null,'home-plate'),element('span',p.player,'home-name'),element('strong',p.records.length>=10?fmt(w):'측정 대기','home-weight'));row.title=weightBreakdown(p.records,p.player);row.onclick=()=>openTraining(p.player);const form=element('span','','home-form');const recent=trainingOrder(p.records).slice(0,10);form.setAttribute('aria-label','최근 '+recent.length+'경기, 최신순: '+recent.map(g=>g.win?'승':'패').join(' '));recent.forEach(g=>{const mark=element('span',g.win?'승':'패',g.win?'form-win':'form-loss');form.append(mark);});row.append(form);root.append(row);});
+  const root=byId('home-ranks');root.replaceChildren();ranked.forEach(({p,w},i)=>{const row=element('button','','home-rank');row.type='button';if(p.records.length>=10)row.dataset.place=String(i+1);row.append(element('span',p.records.length>=10?String(i+1):'—','home-rank-num'),GymPlates.image(p.records.length>=10?w:null,'home-plate'),element('span',p.player,'home-name'),element('strong',p.records.length>=10?fmt(w):'측정 대기','home-weight'));row.title=weightBreakdown(p.records,p.player);row.append(element('small',weightBreakdown(p.records,p.player),'home-weight-detail'));row.onclick=()=>openTraining(p.player);const form=element('span','','home-form');const recent=trainingOrder(p.records).slice(0,10);form.setAttribute('aria-label','최근 '+recent.length+'경기, 최신순: '+recent.map(g=>g.win?'승':'패').join(' '));recent.forEach(g=>{const mark=element('span',g.win?'승':'패',g.win?'form-win':'form-loss');form.append(mark);});row.append(form);root.append(row);});
   if(!ranked.length)root.append(element('p','등록 원판이 없습니다.'));
   const recent=byId('home-recent');recent.replaceChildren();const latest=latestPerPlate(games);for(const g of latest){const row=element('button','','home-match '+(g.win?'home-win':'home-loss'));row.type='button';row.append(element('strong',g.win?'승리':'패배','home-result'));const icon=gameIcon('c'+g.championId);if(icon)row.append(icon);const names=element('span','','home-match-copy');names.append(element('strong',g.champion),element('small',g.player));row.append(names,element('span','상세 ›','home-go'));row.onclick=()=>openExactMatch(g.player,g.id);recent.append(row);}
   if(!latest.length)recent.append(element('p','최근 경기 기록이 없습니다.'));
@@ -1389,20 +1389,20 @@ function renderOverview(){
 byId('overview').replaceChildren();
   const accounts=profiles.map(profile=>{
     const records=games.filter(game=>game.player===profile.player);
-    return {profile,records,wins:records.filter(game=>game.win).length};
-  }).sort((a,b)=>(userWinHigh?-1:1)*(a.wins/a.records.length-b.wins/b.records.length)||b.records.length-a.records.length||a.profile.player.localeCompare(b.profile.player,'ko'));
+    return {profile,records,official:GymRPG.recentStats(records)};
+  }).sort((a,b)=>(userWinHigh?-1:1)*((a.official.rate??-1)-(b.official.rate??-1))||b.records.length-a.records.length||a.profile.player.localeCompare(b.profile.player,'ko'));
   renderGymInsights(accounts);
   byId('user-win-high').setAttribute('aria-pressed',String(userWinHigh));
   byId('user-win-low').setAttribute('aria-pressed',String(!userWinHigh));
-  for(const {profile,records,wins} of accounts){
+  for(const {profile,records,official} of accounts){
   const card=element('article','','player-card');
   const gameLoad=trainingWeight(records,profile.player);
   card.dataset.load=gameLoad===null?'medium':gameLoad>=550?'heavy':gameLoad<=500?'light':'medium';
   const [name,tag]=profile.player.split('#');
   const source=element('span','#'+tag,'card-id');
-  const rate=records.length?100*wins/records.length:0;
+  const rate=official.rate??0;
   const metric=element('div','','metric');
-  metric.append(element('b',rate.toFixed(1)+'%'), ' 승률 · '+wins+'승 '+(records.length-wins)+'패');
+  metric.append(element('b',official.count?rate.toFixed(1)+'%':'—'), ' · 최근 '+official.count+'/20경기 · '+official.wins+'승 '+(official.count-official.wins)+'패');
   const bar=element('span','','bar');
   bar.setAttribute('aria-hidden','true');
   const fill=element('span');
@@ -1426,7 +1426,7 @@ byId('overview').replaceChildren();
   const latestLabel=element('small',latest?'최근 경기: '+latest.champion+' · '+(latest.win?'승리':'패배')+' · ID '+latest.id:'최근 경기 없음','metric');
   const detail=element('details','','member-details');
   detail.open=expandedMembers.has(profile.player);
-  const summary=element('summary','원판 상세 정보');detail.append(summary,latestLabel,loadMeter(wins,records.length),trainingCard(records,profile.player),element('small','최다 챔피언'),picks,element('small','최다 증강'),element('div',augment,'metric'));
+  const summary=element('summary','원판 상세 정보');detail.append(summary,latestLabel,loadMeter(official.wins,official.count),trainingCard(records,profile.player),element('small','최다 챔피언'),picks,element('small','최다 증강'),element('div',augment,'metric'));
   detail.addEventListener('toggle',()=>{if(detail.open)expandedMembers.add(profile.player);else expandedMembers.delete(profile.player);});
   const weight=element('strong',gameLoad===null?'미집계':gameLoad.toFixed(0)+'t','member-weight');
   const metrics=element('div','','member-metrics');metrics.append(metric,weight);weight.title=weightBreakdown(records,profile.player);

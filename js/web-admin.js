@@ -16,7 +16,7 @@
    adminUnlocked=on;
    for(const id of ['admin-panel','dock-admin','register','extension-download','notice-admin-panel'])$(id).hidden=!on;
    $('admin-open').textContent='관리자 설정';
-   status('extension-status',on?(extensionVerified?'웹 1.8.6 · 확장 프로그램 '+connectedExtension+' 연결':'웹 1.8.6 · 확장 프로그램 1.4.13 권장 · 연결 확인 필요'):'웹 1.8.6 · 조회 전용');
+   status('extension-status',on?(extensionVerified?'웹 1.8.6 · 확장 프로그램 '+connectedExtension+' 연결':'웹 1.8.6 · 확장 프로그램 1.4.16 권장 · 연결 확인 필요'):'웹 1.8.6 · 조회 전용');
  }
  function save(kind,data){
    if(!adminUnlocked)return false;
@@ -41,7 +41,7 @@
  const syncRequest=(type,snapshot)=>new Promise(resolve=>{
    const id=globalThis.crypto?.randomUUID?.()||'sync-'+Date.now()+'-'+Math.random();
    const done=result=>{clearTimeout(timer);window.removeEventListener('message',onMessage);resolve(result);};
-   const onMessage=e=>{if(e.source===window&&e.origin===location.origin&&e.data?.type==='mayhem-public-result'&&e.data.id===id&&e.data.version==='1.4.13')done(e.data.result||{ok:false,error:'응답 없음'});};
+   const onMessage=e=>{if(e.source===window&&e.origin===location.origin&&e.data?.type==='mayhem-public-result'&&e.data.id===id&&e.data.version==='1.4.16')done(e.data.result||{ok:false,error:'응답 없음'});};
    const timer=setTimeout(()=>done({ok:false,error:'확장 프로그램 응답 시간 초과 · 게시 상태를 확인하고 재시도하세요.'}),type==='mayhem-public-publish'?240000:6000);
    window.addEventListener('message',onMessage);
    window.postMessage({type,id,...(snapshot?{snapshot}:{})},location.origin==='null'?'*':location.origin);
@@ -54,7 +54,7 @@
  async function publishRecords(fromBulk=false){
    if(!adminUnlocked||batch||publishing||guideSinglePending||(guideRunning&&!fromBulk))return false;
    publishing=true;
-   for(const id of ['publish-now','refresh-all','refresh-selected','register','lookup','import-records','export-records','admin-logout'])$(id).disabled=true;
+   for(const id of ['publish-now','refresh-all','refresh-full','refresh-selected','register','lookup','import-records','export-records','admin-logout'])$(id).disabled=true;
    for(const id of ['notice-editor','notice-import','notice-new-board','notice-export'])$(id).disabled=true;adminSync('GitHub 저장소에 공개 데이터 저장 중…');syncStatus('관리자 갱신 완료 · 공개 저장 중…');
    try{
      const result=await syncRequest('mayhem-public-publish',snapshot());
@@ -73,7 +73,7 @@
      return false;
    }finally{
      publishing=false;for(const id of ['notice-editor','notice-import','notice-new-board','notice-export'])$(id).disabled=false;
-     for(const id of ['publish-now','refresh-all','refresh-selected','register','lookup','import-records','export-records','admin-logout'])$(id).disabled=guideRunning;
+     for(const id of ['publish-now','refresh-all','refresh-full','refresh-selected','register','lookup','import-records','export-records','admin-logout'])$(id).disabled=guideRunning;
    }
  }
  let guidePublishTimer;
@@ -103,7 +103,7 @@
      if(publishedOK&&(changed||noticesDirty||!targets.length||signature(GuideRank.dump())!==signature(published.records?.guides||{})))publishedOK=await publishRecords(true);
      $('guide-sync-status').textContent='처리 '+done+'/'+targets.length+' · 수집 '+ok+' · 일부 '+partial+' · 실패 '+failed.length+(publishedOK?' · 공개 저장 확인':' · 공개 저장 실패 · 임시본 유지')+(done<targets.length?' · 남은 항목은 다시 실행':'')+(failed.length?' · '+failed.slice(0,3).join(' / '):'');
    }catch(e){$('guide-sync-status').textContent='수집 중단 · '+e.message;}
-   finally{guideRunning=false;for(const id of ['publish-now','refresh-all','refresh-selected','register','lookup','import-records','export-records','admin-logout'])$(id).disabled=false;$('guide-sync-all').disabled=false;$('guide-sync-stop').disabled=true;updateCoverage();}
+   finally{guideRunning=false;for(const id of ['publish-now','refresh-all','refresh-full','refresh-selected','register','lookup','import-records','export-records','admin-logout'])$(id).disabled=false;$('guide-sync-all').disabled=false;$('guide-sync-stop').disabled=true;updateCoverage();}
  };
  $('publish-now').onclick=()=>publishRecords();
  $('publish-settings').onclick=async()=>{if(!adminUnlocked)return;const r=await syncRequest('mayhem-public-settings');if(!r.ok)adminSync(r.error||'확장 프로그램 설정을 열 수 없습니다.');};

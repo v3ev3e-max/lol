@@ -1501,6 +1501,7 @@ render();routeMain();
 
 const refreshButton=byId('refresh-all');
 const refreshStatus=byId('refresh-status');
+const refreshFullButton=byId('refresh-full');
 let requestId='';
 let refreshTimer;
 let activeStatus=refreshStatus;
@@ -1509,7 +1510,7 @@ let refreshReady=false;
 let detailDiagnostic=null;
 function saveDetailDiagnostic(result,error){if(!batch?.focusGameId)return;detailDiagnostic={version:connectedExtension,createdAt:new Date().toISOString(),player:batch.players[batch.index],gameId:batch.focusGameId,diagnostics:result?.diagnostics||null,error:error||result?.error||null,received:(result?.records||[]).filter(g=>String(g.id)===batch.focusGameId).map(g=>({id:g.id,matchDetail:g.matchDetail||null}))};const x=detailDiagnostic.received[0]?.matchDetail,all=x?.teams?.flatMap(t=>t.players)||[];byId('detail-diagnostic-status').textContent='진단 결과 · 명단 '+all.length+'/10 · 딜량 '+all.filter(p=>p.damage!=null).length+'/10 · '+(error||result?.error||'진단 파일 다운로드 가능');byId('detail-diagnostic-download').disabled=false;}
 
-const supportedExtensions=new Set(['1.4.13']);
+const supportedExtensions=new Set(['1.4.16']);
 const probeId=globalThis.crypto?.randomUUID?.()||String(Date.now())+'-probe';
 let extensionVerified=false;
 let connectedExtension='';
@@ -1521,13 +1522,14 @@ window.addEventListener('message',event=>{
   byId('extension-status').textContent='웹 1.8.6 · 연결된 확장 프로그램 '+event.data.version+' ✓';
 });
 window.postMessage({type:'mayhem-refresh-probe',id:probeId},location.origin==='null'?'*':location.origin);
-setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.8.6 · 확장 프로그램 1.4.13 미확인 (설치/새로고침 필요)';},2500);
+setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.8.6 · 확장 프로그램 1.4.16 미확인 (설치/새로고침 필요)';},2500);
 function finishRefresh(message){
   clearTimeout(refreshTimer);
   requestId='';
   batch=null;
   refreshReady=false;
   refreshButton.disabled=false;
+  refreshFullButton.disabled=false;
   byId('register').disabled=false;
   byId('refresh-selected').disabled=false;
   byId('lookup').disabled=false;
@@ -1536,6 +1538,7 @@ function finishRefresh(message){
   if(activeStatus!==refreshStatus)refreshStatus.textContent=message;
 }
 function acceptResult(result,target,focus){
+  if(result?.error)throw Error(result.error);
   if(!result||typeof result.player!=='string'||accountIdentity(result.player)!==accountIdentity(target))throw Error('원판 Riot ID가 일치하지 않습니다.');
   if(!Array.isArray(result.records)||!result.records.length)throw Error(result.error||'아수라장 기록이 없습니다.');
   const namesById=new Map(Object.entries(championIds).map(([name,id])=>[String(id),name]));
@@ -1577,9 +1580,8 @@ function acceptResult(result,target,focus){
   const date=new Intl.DateTimeFormat('ko-KR',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Seoul'}).format(new Date());
   const changed=JSON.stringify(previous)!==JSON.stringify(records)||missionToday>0||missionWeek>0;
   GymRPG.update(old?.player||target,records);
-  renderOverview();
-  resetPage();
   const saved=globalThis.MayhemLocalAdmin?.saveRecords()===true;
+  try{renderOverview();resetPage();}catch(error){console.error('전적 저장 후 화면 표시 오류',error);if(batch)batch.warnings.push(target+' 화면 재표시 오류: '+String(error?.message||error));}
   byId('snapshot-date').textContent='한국 서버 · 관리자 갱신 '+date+(changed?' · 전적 변경':' · 신규 변경 없음')+' · 공개 게시 전';
   return {newCount,newerCount,missionToday,missionWeek,changed,sourceUpdate:result.sourceUpdate,saved,latest:records[0],sourceLatest:mergeRecords([],incoming)[0],sourceCount:incoming.length,detailCount:records.filter(g=>MayhemMatch.full(MayhemMatch.clean(g.matchDetail))).length};
 }
@@ -1591,25 +1593,26 @@ function refreshCoverage(targets){
   return {accounts,total:rows.length,full:rows.filter(r=>r.full).length,roster:rows.filter(r=>r.roster===10).length,damage:rows.filter(r=>r.damage===10).length,missing:rows.filter(r=>!r.full)};
 }
 function updateBulkReport(state){
-  if(!batch||batch.focusGameId)return null;const coverage=refreshCoverage(batch.players);bulkReport={version:'1.4.13',createdAt:new Date().toISOString(),state,coverage,errors:[...batch.errors],warnings:[...batch.warnings],accounts:[...batch.reports]};byId('bulk-report-download').disabled=false;return coverage;
+  if(!batch||batch.focusGameId)return null;const coverage=refreshCoverage(batch.players);bulkReport={version:'1.4.16',createdAt:new Date().toISOString(),state,coverage,errors:[...batch.errors],warnings:[...batch.warnings],accounts:[...batch.reports]};byId('bulk-report-download').disabled=false;return coverage;
 }
 function advanceRefresh(){
   if(!batch)return;
   if(batch.index>=batch.players.length){
-    const {ok,total,latest,missionToday,missionWeek,errors,warnings,details,changed,focusGameId}=batch;
+    const {ok,total,latest,missionToday,missionWeek,errors,warnings,details,changed,focusGameId,mode,followDetails,players}=batch;
     const c=updateBulkReport('collection-finished');
-    const result='갱신 '+ok+'/'+batch.players.length+'장 원판 · 변경 '+changed.size+'장 · 신규 경기 '+latest+'건 · 오늘 미션 +'+missionToday+'경기 / 주간 +'+missionWeek+'경기'+(c?' · 고유 경기 '+c.total+'건 · 전체 상세 '+c.full+'/'+c.total+' · 명단 '+c.roster+'/'+c.total+' · 딜량 '+c.damage+'/'+c.total+(c.full<c.total?' · 일부 수집 (미완료 '+(c.total-c.full)+'경기, 보고서 확인)':' · 상세 수집 완료'):'')+(total>latest?' · 이전 누락 '+(total-latest)+'건':'')+(errors.length?' · 계정 실패 '+errors.length+'건':'')+(warnings.length?' · 경고 '+warnings.length+'건 (보고서 확인)':'')+(focusGameId&&details.length?' · '+details.join(' / '):'');
+    const confirmed=batch.reports.filter(r=>r.mode==='basic'&&['changed','checked'].includes(r.sourceUpdate)).length;
+    const result=(mode==='basic'?'원본 갱신 확인 '+confirmed+'/'+batch.players.length+'장 · ':'')+'전적 수신 '+ok+'/'+batch.players.length+'장 원판 · 변경 '+changed.size+'장 · 신규 경기 '+latest+'건 · 오늘 미션 +'+missionToday+'경기 / 주간 +'+missionWeek+'경기'+(c&&mode!=='basic'?' · 고유 경기 '+c.total+'건 · 전체 상세 '+c.full+'/'+c.total+' · 명단 '+c.roster+'/'+c.total+' · 딜량 '+c.damage+'/'+c.total+(c.full<c.total?' · 일부 수집 (미완료 '+(c.total-c.full)+'경기, 보고서 확인)':' · 상세 수집 완료'):'')+(total>latest?' · 이전 누락 '+(total-latest)+'건':'')+(errors.length?' · 계정 실패 '+errors.length+'건: '+errors.slice(0,3).join(' / '):'')+(warnings.length?' · 경고 '+warnings.length+'건: '+warnings.slice(0,2).join(' / '):'')+(focusGameId&&details.length?' · '+details.join(' / '):'');
     finishRefresh(result+' · '+(ok>0?'공개 게시 중…':'공개 게시 안 됨'));
-    if(ok>0){const output=activeStatus;Promise.resolve(globalThis.MayhemLocalAdmin?.publishRecords()).then(success=>{if(bulkReport&&!focusGameId)bulkReport.state=success?'published':'publish-failed';if(!batch){output.textContent=result+' · '+(success?'공개 게시 완료':'공개 게시 실패 · 관리자 메뉴에서 재시도');refreshStatus.textContent=output.textContent;}});}
+    if(ok>0){const output=activeStatus;Promise.resolve(globalThis.MayhemLocalAdmin?.publishRecords()).catch(()=>false).then(success=>{if(bulkReport&&!focusGameId)bulkReport.state=success?'published':'publish-failed';if(!batch){output.textContent=result+' · '+(success?'확보 기록 공개 게시 완료':'공개 게시 실패 · 관리자 메뉴에서 재시도');refreshStatus.textContent=output.textContent;if(followDetails&&success&&adminUnlocked)startRefresh(players,output,'','detail');}});}
     return;
   }
   const target=batch.players[batch.index];
   requestId=globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random();
   refreshReady=false;batch.partial=false;
   if(!batch.round)batch.accountNew=0;
-  activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · '+(batch.round?'누락 상세 자동 이어서 수집 ('+(batch.pass+1)+'차)':'확장 프로그램 연결 중…');
-  refreshTimer=setTimeout(()=>{batch.errors.push(target+' (확장 1.4.13 응답 없음)');saveDetailDiagnostic(null,'확장 프로그램 응답 없음');nextRefresh();},15000);
-  window.postMessage({type:'mayhem-refresh-request-v149',id:requestId,players:[target],focusGameId:batch.focusGameId,chunked:!batch.focusGameId,detailOnly:batch.round>0,skipDetailIds:[...batch.attempted],knownDetailIds:[...MayhemMatch.index(profiles).byId].filter(([,d])=>MayhemMatch.full(d)).map(([id])=>id)},location.origin==='null'?'*':location.origin);
+  activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · '+(batch.mode==='detail'?'누락 상세 수집 ('+(batch.pass+1)+'차)':'기본 전적 갱신 연결 중…');
+  refreshTimer=setTimeout(()=>{batch.errors.push(target+' (확장 1.4.16 응답 없음)');saveDetailDiagnostic(null,'확장 프로그램 응답 없음');nextRefresh();},15000);
+  window.postMessage({type:'mayhem-refresh-request-v149',id:requestId,players:[target],focusGameId:batch.focusGameId,chunked:batch.mode==='detail',basicOnly:batch.mode==='basic',detailOnly:batch.mode==='detail',skipDetailIds:[...batch.attempted],knownDetailIds:[...MayhemMatch.index(profiles).byId].filter(([,d])=>MayhemMatch.full(d)).map(([id])=>id)},location.origin==='null'?'*':location.origin);
 }
 function nextRefresh(){
   clearTimeout(refreshTimer);requestId='';refreshReady=false;
@@ -1618,7 +1621,7 @@ function nextRefresh(){
   advanceRefresh();
 }
 function continueDetail(result){
-  if(!batch||batch.focusGameId||!result?.diagnostics?.chunked)return false;
+  if(!batch||batch.mode!=='detail'||batch.focusGameId||!result?.diagnostics?.chunked)return false;
   const d=result.diagnostics,ids=Array.isArray(d.attemptedIds)?d.attemptedIds:[];
   ids.forEach(id=>batch.attempted.add(String(id)));
   const target=batch.players[batch.index],idx=MayhemMatch.index(profiles),p=profiles.find(p=>accountIdentity(p.player)===accountIdentity(target));
@@ -1633,21 +1636,23 @@ function continueDetail(result){
   clearTimeout(refreshTimer);requestId='';refreshReady=false;batch.round++;
   advanceRefresh();return true;
 }
-function startRefresh(players,status=refreshStatus,focusGameId=''){
+function startRefresh(players,status=refreshStatus,focusGameId='',mode=focusGameId?'focus':'basic',followDetails=false){
   if(!adminUnlocked)return;
   if(batch||guideSinglePending||globalThis.MayhemLocalAdmin?.isPublishing()||globalThis.MayhemLocalAdmin?.isGuideRunning()){status.textContent='전적 갱신 또는 공개 게시 중입니다. 완료 후 다시 눌러주세요.';return;}
   const clean=[...new Map(players.filter(name=>typeof name==='string'&&/^.{1,40}#[\p{L}\p{N}]{3,5}$/u.test(name)).map(name=>[accountIdentity(name),name])).values()];
   if(!clean.length){status.textContent='유효한 Riot ID가 없습니다.';return;}
   activeStatus=status;
-  batch={players:clean,focusGameId,index:0,ok:0,total:0,latest:0,missionToday:0,missionWeek:0,errors:[],warnings:[],details:[],changed:new Set(),partial:false,round:0,pass:0,attempted:new Set(),accountOK:false,reports:[]};
+  batch={players:clean,focusGameId,mode,followDetails,index:0,ok:0,total:0,latest:0,missionToday:0,missionWeek:0,errors:[],warnings:[],details:[],changed:new Set(),partial:false,round:0,pass:0,attempted:new Set(),accountOK:false,reports:[]};
   refreshButton.disabled=true;
+  refreshFullButton.disabled=true;
   byId('register').disabled=true;
   byId('refresh-selected').disabled=true;
   byId('lookup').disabled=true;
   byId('detail-focus-start').disabled=true;
-  advanceRefresh();
+  try{advanceRefresh();}catch(error){finishRefresh('갱신 시작 실패 · '+String(error?.message||error));}
 }
 refreshButton.onclick=()=>startRefresh(profiles.map(p=>p.player));
+refreshFullButton.onclick=()=>startRefresh(profiles.map(p=>p.player),refreshStatus,'','basic',true);
 byId('bulk-report-download').onclick=()=>{if(!adminUnlocked||!bulkReport)return;const u=URL.createObjectURL(new Blob([JSON.stringify(bulkReport,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='mayhem-bulk-detail-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
 byId('detail-focus-start').onclick=()=>{if(!adminUnlocked)return;const target=byId('admin-account-select').value||player;const id=byId('detail-focus-id').value.trim();if(!target||!/^\d{1,20}$/.test(id)){byId('detail-diagnostic-status').textContent='원판과 숫자 경기 ID를 입력하세요.';return;}startRefresh([target],refreshStatus,id);if(batch?.focusGameId===id)byId('detail-diagnostic-status').textContent='원본 경기 상세 진단 중…';};
 byId('detail-diagnostic-download').onclick=()=>{if(!adminUnlocked||!detailDiagnostic)return;const u=URL.createObjectURL(new Blob([JSON.stringify(detailDiagnostic,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='mayhem-detail-diagnostic-'+detailDiagnostic.gameId+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
@@ -1661,7 +1666,7 @@ window.addEventListener('message',event=>{
     byId('extension-status').textContent='웹 1.8.6 · 연결된 확장 프로그램 '+event.data.version+' ✓';
     clearTimeout(refreshTimer);
     activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · PlayARAM.gg에서 갱신 및 조회 중…'+(event.data.version?' (v'+event.data.version+')':'');
-    refreshTimer=setTimeout(()=>{saveDetailDiagnostic(null,'상세 수집 시간 초과');if(batch.partial||batch.accountOK){batch.accountOK=true;batch.warnings.push(target+' 우선 반영 유지 · 추가 수집 시간 초과');}else batch.errors.push(target+' (갱신 시간 초과)');nextRefresh();},batch.focusGameId?480000:240000);
+    refreshTimer=setTimeout(()=>{saveDetailDiagnostic(null,'상세 수집 시간 초과');if(batch.partial||batch.accountOK){batch.accountOK=true;batch.warnings.push(target+' 우선 반영 유지 · 추가 수집 시간 초과');}else batch.errors.push(target+' (갱신 시간 초과)');batch.warnings.push('응답 시간 초과로 남은 계정 중단 · Chrome 확장 새로고침 후 재시도');batch.followDetails=false;batch.players.slice(batch.index+1).forEach(p=>batch.errors.push(p+' (미실행)'));if(batch.accountOK)batch.ok++;batch.index=batch.players.length;advanceRefresh();},batch.focusGameId?480000:batch.mode==='basic'?240000:240000);
   }else if(event.data.type==='mayhem-refresh-progress'){
     try{
       const result=event.data.result;
@@ -1673,7 +1678,7 @@ window.addEventListener('message',event=>{
       batch.accountNew+=data.newCount;
       batch.latest+=data.newerCount;
       batch.missionToday+=data.missionToday;batch.missionWeek+=data.missionWeek;
-      activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · '+data.sourceCount+'경기 우선 반영 · 상세 '+data.detailCount+'건 · 오늘 미션 +'+data.missionToday+'경기 · 최신 '+data.latest.champion+' ('+data.latest.id+') · 추가 확인 중…';
+      activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · '+data.sourceCount+'경기 '+(result.phase==='source-waiting'?'원본 탭에서 완료 대기 중':result.phase==='source-requested'?'원본 갱신 요청 중':result.phase==='source-finished'?'원본 확인 '+(result.sourceUpdate||''):'우선 반영')+' · 상세 '+data.detailCount+'건 · 오늘 미션 +'+data.missionToday+'경기 · 최신 '+data.latest.champion+' ('+data.latest.id+') · 추가 확인 중…';
       if(activeStatus!==refreshStatus)refreshStatus.textContent=activeStatus.textContent;
     }catch(error){console.warn('전적 우선 반영 실패',error);}
   }else if(event.data.type==='mayhem-refresh-response'){
@@ -1684,7 +1689,8 @@ window.addEventListener('message',event=>{
       const data=acceptResult(result?.results?.[0],target,batch.players.length===1);
       batch.accountOK=true;
       if(data.changed)batch.changed.add(target);
-      batch.details.push(target+' '+data.sourceCount+'건 수신 · 상세 '+data.detailCount+'건 · 신규 '+(batch.accountNew+data.newCount)+'건 · 현재 오늘 '+GymRPG.state(target).missions[0].progress+'경기 / 주간 '+GymRPG.state(target).missions[4].progress+'경기 · 최신 '+data.latest.champion+' #'+data.latest.id);
+      batch.reports.push({player:target,mode:batch.mode,sourceUpdate:data.sourceUpdate,diagnostics:result.results[0].diagnostics,warning:result.results[0].warning||''});
+      batch.details.push(target+' · 원본 '+({'changed':'신규 경기 확인','checked':'갱신 완료 신호 확인','cooldown':'쿨다운','not-clicked':'버튼 미실행','unconfirmed':'완료 미확인','detail-only':'상세 조회만'}[data.sourceUpdate]||'기존 기록 조회')+' · '+data.sourceCount+'건 수신 · 상세 '+data.detailCount+'건 · 신규 '+(batch.accountNew+data.newCount)+'건 · 현재 오늘 '+GymRPG.state(target).missions[0].progress+'경기 / 주간 '+GymRPG.state(target).missions[4].progress+'경기 · 최신 '+data.latest.champion+' #'+data.latest.id);
       if(data.sourceLatest?.id!==data.latest?.id)batch.warnings.push(target+' 원본보다 최신인 기존 기록 유지');
       batch.total+=data.newCount;
       batch.accountNew+=data.newCount;
@@ -1692,8 +1698,13 @@ window.addEventListener('message',event=>{
       batch.missionToday+=data.missionToday;batch.missionWeek+=data.missionWeek;
       if(!data.saved)batch.warnings.push(target+' 저장 실패(현재 화면만 반영)');
       if(result.results[0].warning)batch.warnings.push(target+' '+result.results[0].warning);
-      else if(!['changed','checked'].includes(data.sourceUpdate))batch.warnings.push(target+' 원본 표시 기록 사용');
+      else if(!['changed','checked','detail-only'].includes(data.sourceUpdate))batch.warnings.push(target+' 원본 표시 기록 사용');
     }catch(error){if(batch.partial||batch.accountOK){batch.accountOK=true;batch.warnings.push(target+' 우선 수집 기록 유지; 추가 확인 실패 ('+String(error?.message||error)+')');}else batch.errors.push(target+' ('+String(error?.message||error)+')');}
+    if(batch.mode==='basic'&&result?.results?.[0]?.diagnostics?.sourceTabKept&&result.results[0].sourceUpdate!=='cooldown'){
+      batch.warnings.unshift(target+' 원본 갱신 미확인 · PlayARAM.gg 탭 유지 · 원본에서 직접 갱신 후 다시 실행');
+      batch.followDetails=false;batch.players.slice(batch.index+1).forEach(p=>batch.errors.push(p+' (원본 갱신 확인 필요로 미실행)'));
+      if(batch.accountOK)batch.ok++;batch.index=batch.players.length;advanceRefresh();return;
+    }
     if(!result?.error&&batch.accountOK&&continueDetail(result?.results?.[0]))return;
     nextRefresh();
   }

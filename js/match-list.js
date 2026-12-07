@@ -79,7 +79,8 @@ globalThis.MayhemMatchList=(()=>{
         for(let j=team.players.length;j<5;j++)faces.append(e('span','?','ml-unknown'));
         line.append(faces);teams.append(line);
       });
-      if(!d.verified)teams.append(e('small','일부 명단 미수집','ml-missing'));
+      const observed=d.teams.flatMap(t=>t.players);
+      if(observed.length<10||!d.verified||observed.some(p=>!p.name.includes('#')||p.damage==null||p.taken==null||p.gold==null||!p.kda))teams.append(e('small','명단 '+observed.length+'/10 · 딜량 '+observed.filter(p=>p.damage!=null).length+'/10','ml-missing'));
       const toggle=e('button','','ml-toggle');toggle.type='button';toggle.dataset.matchKey=identity;
       const body=e('div','','ml-detail');body.id='match-record-detail-'+(offset+i);body.hidden=true;
       toggle.setAttribute('aria-controls',body.id);

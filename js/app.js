@@ -1506,7 +1506,7 @@ let refreshTimer;
 let activeStatus=refreshStatus;
 let batch=null;
 let refreshReady=false;
-const supportedExtensions=new Set(['1.4.10']);
+const supportedExtensions=new Set(['1.4.11']);
 const probeId=globalThis.crypto?.randomUUID?.()||String(Date.now())+'-probe';
 let extensionVerified=false;
 let connectedExtension='';
@@ -1518,7 +1518,7 @@ window.addEventListener('message',event=>{
   byId('extension-status').textContent='웹 1.8.6 · 연결된 확장 프로그램 '+event.data.version+' ✓';
 });
 window.postMessage({type:'mayhem-refresh-probe',id:probeId},location.origin==='null'?'*':location.origin);
-setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.8.6 · 확장 프로그램 1.4.10 미확인 (설치/새로고침 필요)';},2500);
+setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.8.6 · 확장 프로그램 1.4.11 미확인 (설치/새로고침 필요)';},2500);
 function finishRefresh(message){
   clearTimeout(refreshTimer);
   requestId='';
@@ -1593,7 +1593,7 @@ function advanceRefresh(){
   batch.partial=false;
   batch.accountNew=0;
   activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · 확장 프로그램 연결 중…';
-  refreshTimer=setTimeout(()=>{batch.errors.push(target+' (확장 1.4.10 응답 없음 · 구버전 제거 후 설치 및 새로고침 필요)' );nextRefresh();},15000);
+  refreshTimer=setTimeout(()=>{batch.errors.push(target+' (확장 1.4.11 응답 없음 · 구버전 제거 후 설치 및 새로고침 필요)' );nextRefresh();},15000);
   window.postMessage({type:'mayhem-refresh-request-v149',id:requestId,players:[target],knownDetailIds:[...MayhemMatch.index(profiles).byId].filter(([,d])=>MayhemMatch.full(d)).map(([id])=>id)},location.origin==='null'?'*':location.origin);
 }
 function nextRefresh(){

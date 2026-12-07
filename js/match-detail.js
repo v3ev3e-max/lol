@@ -8,7 +8,7 @@ globalThis.MayhemMatch=(()=>{
     if(!d||!Array.isArray(d.teams)||d.teams.length!==2)return null;
     const seen=new Set(),teams=[];
     for(const team of d.teams){
-      if(typeof team?.win!=='boolean'||!Array.isArray(team.players)||team.players.length!==5)return null;
+      if(typeof team?.win!=='boolean'||!Array.isArray(team.players)||team.players.length>5)return null;
       const players=[];
       for(const p of team.players){
         const name=str(p?.name),champion=str(p?.champion,60),championId=String(p?.championId||'');
@@ -19,18 +19,29 @@ globalThis.MayhemMatch=(()=>{
       }
       teams.push({win:team.win,players});
     }
-    if(teams[0].win===teams[1].win)return null;
+    if(teams[0].win===teams[1].win||!seen.size)return null;
     return {teams,duration:str(d.duration,40)};
   }
   const score=d=>d?d.teams.flatMap(t=>t.players).reduce((n,p)=>n+1+(p.kda?1:0)+(p.damage!==null?2:0)+(p.taken!==null?1:0)+(p.gold!==null?1:0)+(Array.isArray(p.augments)?2:0)+(Array.isArray(p.items)?2:0),0):0;
-  const full=d=>!!d&&d.teams.length===2&&d.teams.every(t=>t.players.length===5&&t.players.every(p=>p.kda&&p.damage!=null&&p.taken!=null&&Array.isArray(p.items)&&Array.isArray(p.augments)));
+  const full=d=>!!d&&d.teams.length===2&&d.teams.every(t=>t.players.length===5&&t.players.every(p=>p.name.includes('#')&&p.kda&&p.damage!=null&&p.taken!=null&&p.gold!=null&&Array.isArray(p.items)&&Array.isArray(p.augments)));
   function isPlayer(p,name){return key(p.name)===key(name)||(!p.name.includes('#')&&key(p.name)===key(String(name).split('#')[0]));}
-  function matches(d,game,name){return d?.teams.some(t=>t.win===game.win&&t.players.filter(p=>isPlayer(p,name)&&p.championId===String(game.championId)).length===1); }
+  function matches(d,game,name){return !!d&&d.teams.flatMap(t=>t.players).filter(p=>isPlayer(p,name)).length===1&&d.teams.some(t=>t.win===game.win&&t.players.some(p=>isPlayer(p,name)&&p.championId===String(game.championId))); }
   function choose(before,after){
     const a=clean(before),b=clean(after);
     if(!a)return b;if(!b)return a;
     const preferred=score(b)>=score(a)?b:a,other=preferred===b?a:b;
-    for(const t of preferred.teams){const src=other.teams.find(x=>x.win===t.win);for(const p of t.players){const candidates=src?.players.filter(q=>p.championId===q.championId&&(isPlayer(p,q.name)||isPlayer(q,p.name)))||[];if(candidates.length!==1)continue;const q=candidates[0];for(const field of ['kda','damage','taken','level','gold','items','augments'])if(p[field]==null)p[field]=q[field];if(!p.name.includes('#')&&q.name.includes('#'))p.name=q.name;}}
+    const same=(p,q)=>String(p.championId)===String(q.championId)&&(isPlayer(p,q.name)||isPlayer(q,p.name));
+    for(const t of preferred.teams){
+      const src=other.teams.find(x=>x.win===t.win);if(!src)continue;
+      for(const q of src.players){
+        const candidates=t.players.filter(p=>same(p,q));
+        if(candidates.length===1){const p=candidates[0];if(src.players.filter(x=>same(p,x)).length!==1)continue;
+          for(const field of ['kda','damage','taken','level','gold','items','augments'])if(p[field]==null)p[field]=q[field];
+          if(!p.name.includes('#')&&q.name.includes('#')&&!preferred.teams.some(x=>x.players.some(y=>y!==p&&key(y.name)===key(q.name))))p.name=q.name;
+        }else if(!candidates.length&&t.players.length<5&&!preferred.teams.some(x=>x.players.some(p=>key(p.name)===key(q.name)||same(p,q))))t.players.push(q);
+      }
+    }
+    if(!preferred.duration)preferred.duration=other.duration;
     return preferred;
   }
   function index(profiles){
@@ -45,10 +56,12 @@ globalThis.MayhemMatch=(()=>{
   }
   function resolve(idx,g){
     const d=idx.byId.get(String(g.id));
-    if(matches(d,g,g.player))return {teams:[d.teams.find(t=>t.win===g.win),d.teams.find(t=>t.win!==g.win)],duration:d.duration,verified:true};
+    
     const registered=idx.known.get(String(g.id))||[];
     const known=registered.map(p=>({name:p.name,champion:p.champion,championId:String(p.championId),win:p.win,kda:null,damage:null,taken:null,level:null,gold:null,items:null,augments:null}));
-    return {teams:[{win:g.win,players:known.filter(p=>p.win===g.win).slice(0,5)},{win:!g.win,players:known.filter(p=>p.win!==g.win).slice(0,5)}],verified:false,duration:''};
+    const fallback={teams:[{win:g.win,players:known.filter(p=>p.win===g.win).slice(0,5)},{win:!g.win,players:known.filter(p=>p.win!==g.win).slice(0,5)}],duration:''};
+    if(matches(d,g,g.player)){const merged=choose(d,fallback)||d;return {teams:[merged.teams.find(t=>t.win===g.win),merged.teams.find(t=>t.win!==g.win)],duration:merged.duration,verified:true};}
+    return {...fallback,verified:false};
   }
   function render(detail,g,{element,gameIcon,augmentIcon,championNames}){
     const e=element, root=e('div','','scoreboard');
@@ -58,7 +71,8 @@ globalThis.MayhemMatch=(()=>{
     const all=detail.teams.flatMap(t=>t.players);
     const dealtMax=Math.max(1,...all.map(p=>p.damage??0)),takenMax=Math.max(1,...all.map(p=>p.taken??0));
     const complete=detail.verified&&full(detail); 
-    const info=e('p',complete?'10인 전투·빌드 수집 완료 · 피해량은 각각 10인 동일 기준으로 비교합니다.':detail.verified?'참가자 확인 · 수집되지 않은 수치 또는 빌드는 —로 표시됩니다.':'등록 원판만 확인됨 · 10인 상세 재수집 필요 (관리자 전적 갱신)','scoreboard-note');
+    const coverage=all.length+'/10명 · 딜량 '+all.filter(p=>p.damage!=null).length+'/10명';
+    const info=e('p',complete?'10인 전투·빌드 수집 완료 · 피해량은 각각 10인 동일 기준으로 비교합니다.':detail.verified?'수집 '+coverage+' · 미수집 항목은 — · 다음 갱신 때 재시도':'등록 원판만 확인됨 · 10인 상세 재수집 필요 (관리자 전적 갱신)','scoreboard-note');
     root.append(info);
     const pills=e('div','','scoreboard-legend');
     pills.append(e('span','가한 피해량','legend-dealt'),e('span','받은 피해량','legend-taken'));

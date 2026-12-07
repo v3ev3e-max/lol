@@ -16,7 +16,7 @@
    adminUnlocked=on;
    for(const id of ['admin-panel','dock-admin','register','extension-download','notice-admin-panel'])$(id).hidden=!on;
    $('admin-open').textContent='관리자 설정';
-   status('extension-status',on?(extensionVerified?'웹 1.8.6 · 확장 프로그램 '+connectedExtension+' 연결':'웹 1.8.6 · 확장 프로그램 1.4.18 권장 · 연결 확인 필요'):'웹 1.8.6 · 조회 전용');
+   status('extension-status',on?(extensionVerified?'웹 1.8.6 · 확장 프로그램 '+connectedExtension+' 연결':'웹 1.8.6 · 확장 프로그램 1.4.19 권장 · 연결 확인 필요'):'웹 1.8.6 · 조회 전용');
  }
  function save(kind,data){
    if(!adminUnlocked)return false;
@@ -41,7 +41,7 @@
  const syncRequest=(type,snapshot)=>new Promise(resolve=>{
    const id=globalThis.crypto?.randomUUID?.()||'sync-'+Date.now()+'-'+Math.random();
    const done=result=>{clearTimeout(timer);window.removeEventListener('message',onMessage);resolve(result);};
-   const onMessage=e=>{if(e.source===window&&e.origin===location.origin&&e.data?.type==='mayhem-public-result'&&e.data.id===id&&e.data.version==='1.4.18')done(e.data.result||{ok:false,error:'응답 없음'});};
+   const onMessage=e=>{if(e.source===window&&e.origin===location.origin&&e.data?.type==='mayhem-public-result'&&e.data.id===id&&e.data.version==='1.4.19')done(e.data.result||{ok:false,error:'응답 없음'});};
    const timer=setTimeout(()=>done({ok:false,error:'확장 프로그램 응답 시간 초과 · 게시 상태를 확인하고 재시도하세요.'}),type==='mayhem-public-publish'?240000:6000);
    window.addEventListener('message',onMessage);
    window.postMessage({type,id,...(snapshot?{snapshot}:{})},location.origin==='null'?'*':location.origin);

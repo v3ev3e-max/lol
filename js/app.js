@@ -573,7 +573,6 @@ function renderLicensedGuide(name,search=''){
   if(slug)links.append(publicLink('원본 순위','https://jeungba.gg/champions/'+slug+'/'));
   links.append(publicLink('공개 조합 데이터 (CC BY 4.0)','https://arammayhem.com/data/'));
   const credit=element('details','','guide-credit');credit.append(element('summary','공략 정보 및 출처'),links);header.append(credit);root.append(header);
-  renderItemGuide(name,search,false);
   const tally=new Map();
   for(const g of local){const seen=new Set();for(const n of g.augments){const id=String(augmentAliases[n]??n);if(seen.has(id))continue;seen.add(id);const a=tally.get(id)||{n:0,w:0};a.n++;a.w+=g.win?1:0;tally.set(id,a);}}
   const builds=byChampionCombos.get(name)||[];
@@ -606,7 +605,7 @@ function renderLicensedGuide(name,search=''){
     if(!adminUnlocked||activeMainTab!=='guide'||!slug||!guide.isConnected||globalThis.MayhemLocalAdmin?.isGuideRunning()||globalThis.MayhemLocalAdmin?.isPublishing()||batch)return;
     guideSinglePending++;
     refreshSource.disabled=true;refreshSource.hidden=true;if(!external){sourceState='추천 증강 확인 중…';draw();}
-    try{const result=await collectChampionGuide(name);if(result.changed&&adminUnlocked){globalThis.MayhemLocalAdmin?.saveRecords();globalThis.MayhemLocalAdmin?.scheduleGuidePublish();}if(!guide.isConnected)return;useData(GuideRank.cached(name)||result.data);const itemCard=root.querySelector('.item-guide-panel');if(itemCard)itemCard.dispatchEvent(new Event('itemupdate'));}
+    try{const result=await collectChampionGuide(name);if(result.changed&&adminUnlocked){globalThis.MayhemLocalAdmin?.saveRecords();globalThis.MayhemLocalAdmin?.scheduleGuidePublish();}if(!guide.isConnected)return;useData(GuideRank.cached(name)||result.data);}
     catch(error){if(!guide.isConnected)return;if(!external){sourceState='공략 수집 실패 · '+String(error.message).slice(0,120);draw();refreshSource.hidden=!adminUnlocked;}}
     finally{guideSinglePending--;if(guide.isConnected)refreshSource.disabled=false;}
   }
@@ -1506,10 +1505,10 @@ window.addEventListener('message',event=>{
   if(!supportedExtensions.has(event.data.version))return;
   extensionVerified=true;connectedExtension=event.data.version;
   if(!adminUnlocked)return;
-  byId('extension-status').textContent='웹 1.8.5 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+  byId('extension-status').textContent='웹 1.8.6 · 연결된 확장 프로그램 '+event.data.version+' ✓';
 });
 window.postMessage({type:'mayhem-refresh-probe',id:probeId},location.origin==='null'?'*':location.origin);
-setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.8.5 · 확장 프로그램 1.4.10 미확인 (설치/새로고침 필요)';},2500);
+setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.8.6 · 확장 프로그램 1.4.10 미확인 (설치/새로고침 필요)';},2500);
 function finishRefresh(message){
   clearTimeout(refreshTimer);
   requestId='';
@@ -1615,7 +1614,7 @@ window.addEventListener('message',event=>{
   if(event.data.type==='mayhem-refresh-ready'){
     if(refreshReady)return;
     refreshReady=true;extensionVerified=true;connectedExtension=event.data.version;
-    byId('extension-status').textContent='웹 1.8.5 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+    byId('extension-status').textContent='웹 1.8.6 · 연결된 확장 프로그램 '+event.data.version+' ✓';
     clearTimeout(refreshTimer);
     activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · PlayARAM.gg에서 갱신 및 조회 중…'+(event.data.version?' (v'+event.data.version+')':'');
     refreshTimer=setTimeout(()=>{if(batch.partial){batch.ok++;batch.warnings.push(target+' 우선 반영 유지 · 추가 수집 시간 초과');}else batch.errors.push(target+' (갱신 시간 초과)');nextRefresh();},480000);

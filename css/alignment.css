@@ -80,3 +80,5 @@
 }
 
 .guide-top-panel:empty{display:none}.guide-top-panel{margin:12px 0}.guide-top-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.guide-top-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--line,#31414e);border-radius:8px;min-width:0}.guide-top-number{font-size:.8rem;text-align:center;opacity:.8}.guide-top-row .combo-chip{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}.guide-top-row .guide-rank-badge{white-space:nowrap}.guide-source-position{font-size:.7rem;opacity:.7}.guide-rank-status{overflow-wrap:anywhere}@media(max-width:600px){.guide-top-list{grid-template-columns:minmax(0,1fr)}}
+
+.guide-credit{font-size:.73rem;color:var(--muted,#b8cbd6);margin-top:8px}.guide-credit summary{cursor:pointer}.guide-credit .guide-source-actions{margin-top:6px}

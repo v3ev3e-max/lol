@@ -54,7 +54,7 @@ globalThis.MayhemMatchList=(()=>{
     }
     for(const [i,entry] of entries.entries()){
       const g=entry.game,d=entry.detail,party=entry.party,identity=g.player+'|'+g.id;
-      const self=d.teams[0].players.find(p=>key(p.name)===key(g.player)&&String(p.championId)===String(g.championId));
+      const self=d.teams[0].players.find(p=>(key(p.name)===key(g.player)||(!p.name.includes('#')&&key(p.name)===key(g.player.split('#')[0])))&&String(p.championId)===String(g.championId));
       const card=e('article','','ml-card '+(g.win?'ml-win':'ml-loss'));
       const summary=e('div','','ml-summary');
       const result=e('div','','ml-result');
@@ -95,7 +95,7 @@ globalThis.MayhemMatchList=(()=>{
             if(g.headliner)aug.push(e('span','헤드라이너: '+g.headliner+(g.headlinerUpgrades?.length?' · '+g.headlinerUpgrades.join(' / '):''),'combo-chip'));
             const items=g.items.map(([id,n])=>{const chip=e('span','','combo-chip has-icon'),img=gameIcon('i'+id);if(img)chip.append(img);chip.append(e('span',n,'chip-label'));return chip;});
             columns.append(section('선택 증강 · '+g.augments.length+'개',aug,'ml-augment-panel'),section('최종 아이템 · '+g.items.length+'개',items,'ml-item-panel'));
-            body.append(columns,partyBlock(party),MayhemMatch.render(d,g,{element:e,gameIcon,championNames}));
+            body.append(columns,partyBlock(party),MayhemMatch.render(d,g,{element:e,gameIcon,augmentIcon,championNames}));
           }
         }else expanded.delete(identity);
         controls();

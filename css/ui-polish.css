@@ -74,3 +74,12 @@ section,.analysis-tools{border-radius:var(--radius);background:var(--panel);bord
 .guide-source-actions{display:flex;gap:8px;flex-wrap:wrap}.guide-rarity-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}.guide-rarity{min-width:0;border:1px solid #344954;border-radius:12px;padding:10px}.guide-rarity h4{margin:0 0 8px}.guide-augment-rows{display:grid;gap:0;max-height:560px;overflow-y:auto}.guide-augment-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0.9fr);align-items:start;gap:6px;padding:8px 0;border-bottom:1px solid #344954}.guide-augment-name,.guide-augment-metrics{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}.guide-augment-name .combo-chip{white-space:normal;max-width:100%;text-align:left;justify-self:start}.guide-augment-metrics{font-size:12px;text-align:right}.guide-augment-metrics small,.guide-augment-name small{font-size:11px;opacity:.78}@media(max-width:900px){.guide-rarity-grid{grid-template-columns:1fr}.guide-augment-rows{max-height:420px}}
 
 .guide-rank-badge{display:inline-flex;justify-self:end;align-items:center;justify-content:center;padding:3px 8px;border-radius:5px;font-weight:800;font-size:13px;border:1px solid currentColor}.rank-OP,.rank-S{color:#ffbd75;background:#3c2d21}.rank-A{color:#9de5c2;background:#1e3937}.rank-B{color:#b8d7f2;background:#263747}.rank-C,.rank-D,.rank-warning{color:#f1a2a2;background:#402c33}.rank-conditional{color:#d9c0ff;background:#322b45}.guide-rank-status{font-size:.85rem;color:var(--muted);margin:8px 0}.guide-augment-rows{max-height:none;overflow:visible}@media(max-width:680px){.guide-rarity-grid{grid-template-columns:1fr}.guide-augment-row{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.guide-augment-rows{max-height:none}}
+
+/* 1.7.24: left-side champion search; optional content filter below. */
+.filters #champion-search-control {flex:1 1 16rem;min-width:0;order:0}
+.filters #champion-control {flex:0 1 auto;order:1}
+.filters #query.secondary-filter {flex:1 1 100%;order:10;min-width:0}
+.filters #champion-search-control input {width:100%;min-width:0}
+@media(max-width:40rem){
+ .filters #champion-search-control,.filters #champion-control {flex:1 1 100%}
+}

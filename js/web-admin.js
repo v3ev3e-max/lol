@@ -4,7 +4,7 @@
  const status=(id,msg)=>{$(id).textContent=msg;};
  const copy=data=>JSON.parse(JSON.stringify(data));
  const keys={records:'mayhem-admin-draft-records-v178',notices:'mayhem-admin-draft-notices-v178'};
- const snapshot=()=>({schema:2,date:new Intl.DateTimeFormat('ko-KR',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Seoul'}).format(new Date()),profiles:copy(profiles),rpg:GymRPG.dump()});
+ const snapshot=()=>({schema:2,date:new Intl.DateTimeFormat('ko-KR',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Seoul'}).format(new Date()),profiles:copy(profiles),rpg:GymRPG.dump(),guides:GuideRank.dump()});
  const signature=data=>{const s=JSON.stringify(data);let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0;};
  let published={records:snapshot(),notices:GymNotices.get()},loaded={records:false,notices:false},busy=false;
  let sessionDraft={},publishing=false,polling=false;
@@ -15,7 +15,7 @@
    adminUnlocked=on;
    for(const id of ['admin-panel','dock-admin','register','extension-download','notice-admin-panel'])$(id).hidden=!on;
    $('admin-open').textContent=on?'관리자 메뉴':'관리자 로그인';
-   status('extension-status',on?(extensionVerified?'웹 1.7.23 · 확장 프로그램 '+connectedExtension+' 연결':'웹 1.7.23 · 확장 프로그램 1.4.7 권장 · 연결 확인 필요'):'웹 1.7.23 · 조회 전용');
+   status('extension-status',on?(extensionVerified?'웹 1.7.25 · 확장 프로그램 '+connectedExtension+' 연결':'웹 1.7.25 · 확장 프로그램 1.4.8 권장 · 연결 확인 필요'):'웹 1.7.25 · 조회 전용');
  }
  function save(kind,data){
    if(!adminUnlocked)return false;
@@ -40,7 +40,7 @@
  const syncRequest=(type,snapshot)=>new Promise(resolve=>{
    const id=globalThis.crypto?.randomUUID?.()||'sync-'+Date.now()+'-'+Math.random();
    const done=result=>{clearTimeout(timer);window.removeEventListener('message',onMessage);resolve(result);};
-   const onMessage=e=>{if(e.source===window&&e.origin===location.origin&&e.data?.type==='mayhem-public-result'&&e.data.id===id&&e.data.version==='1.4.7')done(e.data.result||{ok:false,error:'응답 없음'});};
+   const onMessage=e=>{if(e.source===window&&e.origin===location.origin&&e.data?.type==='mayhem-public-result'&&e.data.id===id&&e.data.version==='1.4.8')done(e.data.result||{ok:false,error:'응답 없음'});};
    const timer=setTimeout(()=>done({ok:false,error:'확장 프로그램 응답 시간 초과 · 게시 상태를 확인하고 재시도하세요.'}),type==='mayhem-public-publish'?240000:6000);
    window.addEventListener('message',onMessage);
    window.postMessage({type,id,...(snapshot?{snapshot}:{})},location.origin==='null'?'*':location.origin);
@@ -74,7 +74,9 @@
      for(const id of ['publish-now','refresh-all','refresh-selected','register','lookup','import-records','export-records','admin-logout'])$(id).disabled=false;
    }
  }
- globalThis.MayhemLocalAdmin={saveRecords:()=>save('records',snapshot()),saveNotices:data=>save('notices',data),publishRecords,isPublishing:()=>publishing};
+ let guidePublishTimer;
+ function scheduleGuidePublish(){clearTimeout(guidePublishTimer);guidePublishTimer=setTimeout(()=>{if(!adminUnlocked||batch)return;if(publishing){scheduleGuidePublish();return;}publishRecords();},3000);}
+ globalThis.MayhemLocalAdmin={scheduleGuidePublish,saveRecords:()=>save('records',snapshot()),saveNotices:data=>save('notices',data),publishRecords,isPublishing:()=>publishing};
  $('publish-now').onclick=()=>publishRecords();
  $('publish-settings').onclick=async()=>{if(!adminUnlocked)return;const r=await syncRequest('mayhem-public-settings');if(!r.ok)adminSync(r.error||'확장 프로그램 설정을 열 수 없습니다.');};
  async function readPublicRecords(){

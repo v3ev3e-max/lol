@@ -1,0 +1,102 @@
+/* Public match details: only observed values; never infer damage or roster slots. */
+globalThis.MayhemMatch=(()=>{
+  const key=v=>String(v||'').normalize('NFC').replace(/\s*#\s*/g,'#').trim().toLowerCase();
+  const str=(v,max=100)=>typeof v==='string'?v.trim().slice(0,max):'';
+  const num=v=>Number.isSafeInteger(v)&&v>=0&&v<=100000000?v:null;
+  function clean(d){
+    if(!d||!Array.isArray(d.teams)||d.teams.length!==2)return null;
+    const seen=new Set(),teams=[];
+    for(const team of d.teams){
+      if(typeof team?.win!=='boolean'||!Array.isArray(team.players)||team.players.length!==5)return null;
+      const players=[];
+      for(const p of team.players){
+        const name=str(p?.name),champion=str(p?.champion,60),championId=String(p?.championId||'');
+        if(!name||!champion||!/^\d{1,5}$/.test(championId)||seen.has(key(name)))return null;
+        seen.add(key(name));
+        const kda=Array.isArray(p.kda)&&p.kda.length===3&&p.kda.every(v=>num(v)!==null)?p.kda:null;
+        players.push({name,champion,championId,kda,damage:num(p.damage),taken:num(p.taken),level:num(p.level)});
+      }
+      teams.push({win:team.win,players});
+    }
+    if(teams[0].win===teams[1].win)return null;
+    return {teams,duration:str(d.duration,40)};
+  }
+  const score=d=>d?d.teams.flatMap(t=>t.players).reduce((n,p)=>n+1+(p.kda?1:0)+(p.damage!==null?2:0)+(p.taken!==null?1:0),0):0;
+  function matches(d,game,name){return d?.teams.some(t=>t.win===game.win&&t.players.some(p=>key(p.name)===key(name)&&p.championId===String(game.championId)));}
+  function choose(before,after){
+    const a=clean(before),b=clean(after);
+    if(!a)return b;if(!b)return a;
+    if(score(b)<score(a))return a;
+    return b;
+  }
+  function index(profiles){
+    const byId=new Map(),known=new Map();
+    for(const p of profiles)for(const g of p.records){
+      const id=String(g.id);if(!known.has(id))known.set(id,[]);
+      known.get(id).push({...g,name:p.player});
+      const d=clean(g.matchDetail);
+      if(matches(d,g,p.player))byId.set(id,choose(byId.get(id),d));
+    }
+    return {byId,known};
+  }
+  function resolve(idx,g){
+    const d=idx.byId.get(String(g.id));
+    if(matches(d,g,g.player))return {teams:[d.teams.find(t=>t.win===g.win),d.teams.find(t=>t.win!==g.win)],duration:d.duration,verified:true};
+    const registered=idx.known.get(String(g.id))||[];
+    const known=registered.map(p=>({name:p.name,champion:p.champion,championId:String(p.championId),win:p.win,kda:null,damage:null,taken:null,level:null}));
+    return {teams:[{win:g.win,players:known.filter(p=>p.win===g.win).slice(0,5)},{win:!g.win,players:known.filter(p=>p.win!==g.win).slice(0,5)}],verified:false,duration:''};
+  }
+  function render(detail,g,{element,gameIcon,championNames}){
+    const e=element, root=e('div','','scoreboard');
+    const title=e('div','','scoreboard-head');
+    title.append(e('strong','경기 상세 · 10인 전투 기록'),e('small',(detail.duration?detail.duration+' · ':'')+'경기 ID '+g.id,'scoreboard-id'));
+    root.append(title);
+    const all=detail.teams.flatMap(t=>t.players);
+    const dealtMax=Math.max(1,...all.map(p=>p.damage??0)),takenMax=Math.max(1,...all.map(p=>p.taken??0));
+    const full=detail.verified&&all.every(p=>p.damage!==null&&p.taken!==null);
+    const info=e('p',full?'PlayARAM.gg 원본 · 가한/받은 피해량은 각각 10인 동일 기준으로 비교합니다.':detail.verified?'원본 참가자 명단 · 아직 수집되지 않은 전투 수치는 —로 표시됩니다.':'등록 원판 전적에서 확인된 참가자만 표시합니다. 관리자가 전적을 갱신하면 원본 상세를 수집합니다.','scoreboard-note');
+    root.append(info);
+    const pills=e('div','','scoreboard-legend');
+    pills.append(e('span','가한 피해량','legend-dealt'),e('span','받은 피해량','legend-taken'));
+    root.append(pills);
+    const teams=e('div','','scoreboard-teams');
+    function bar(value,max,kind){
+      const wrap=e('div','','scoreboard-meter '+kind);
+      const track=e('div','','scoreboard-track');
+      if(value!==null){const fill=e('span');fill.style.width=(100*value/max)+'%';track.append(fill);}
+      const label=e('span',value===null?'—':value.toLocaleString('ko-KR'),'scoreboard-value');
+      wrap.append(label,track);wrap.setAttribute('aria-label',(kind==='dealt'?'가한 피해량 ':'받은 피해량 ')+(value===null?'미수집':value.toLocaleString('ko-KR')));return wrap;
+    }
+    for(const [i,t] of detail.teams.entries()){
+      const panel=e('div','','scoreboard-team '+(i?'enemy':'ally'));
+      const head=e('div','','scoreboard-team-head');
+      head.append(e('strong',i?'상대팀':'우리팀'),e('span',t.win?'승리':'패배',t.win?'win-text':'loss-text'));
+      if(t.players.length===5&&t.players.every(p=>p.kda))head.append(e('small','총 '+t.players.reduce((a,p)=>a+p.kda[0],0)+'킬'));
+      else head.append(e('small','확인 '+t.players.length+'/5명'));
+      panel.append(head);
+      const labels=e('div','','scoreboard-columns');labels.append(e('span','닉네임 / 챔피언'),e('span','K / D / A'),e('span','피해량'));panel.append(labels);
+      for(const p of t.players){
+        const self=key(p.name)===key(g.player);
+        const line=e('div','','scoreboard-player'+(self?' is-self':''));
+        const identity=e('div','','scoreboard-identity'),icon=gameIcon('c'+p.championId),copy=e('div','','scoreboard-copy');
+        if(icon)identity.append(icon);
+        const name=e('strong',p.name,'scoreboard-name');name.title=p.name;copy.append(name,e('small',(championNames.get(p.championId)||p.champion)+(p.level!==null?' · Lv.'+p.level:'')));
+        if(self)copy.append(e('span','선택 원판','scoreboard-self'));
+        identity.append(copy);
+        const kda=e('div','','scoreboard-kda');
+        kda.append(e('strong',p.kda?p.kda.join(' / '):'—'));
+        if(p.kda)kda.append(e('small',p.kda[1]===0?'데스 없음':((p.kda[0]+p.kda[2])/p.kda[1]).toFixed(2)+' KDA'));
+        const bars=e('div','','scoreboard-bars');
+        bars.append(bar(p.damage,dealtMax,'dealt'),bar(p.taken,takenMax,'taken'));
+        line.append(identity,kda,bars);panel.append(line);
+      }
+      if(t.players.length<5)panel.append(e('p','나머지 '+(5-t.players.length)+'명 미수집','scoreboard-note'));
+      teams.append(panel);
+    }
+    root.append(teams);
+    const source=e('a','원본 경기 상세 열기 ↗','scoreboard-source');
+    source.href='https://playaram.gg/ko/profile/kr/'+encodeURIComponent(g.player)+'/match/'+encodeURIComponent(g.id);source.target='_blank';source.rel='noopener noreferrer';root.append(source);
+    return root;
+  }
+  return {clean,choose,score,index,resolve,render,matches};
+})();

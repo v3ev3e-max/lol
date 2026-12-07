@@ -2,6 +2,7 @@
 const GuideRank=(()=>{
   const ranks=['OP','S','A','B','C','D','conditional','warning'];
   const order=r=>{const i=ranks.indexOf(r);return i<0?99:i;};
+  const compare=(a,b,mode)=>{const pick=(b?.pickRate??-1)-(a?.pickRate??-1), rank=order(a?.rank)-order(b?.rank), pos=(a?.position??999)-(b?.position??999);return mode==="name"?0:mode==="public"?pick||rank||pos:mode==="source"?pos||rank||pick:rank||pick||pos;};
   function fromCombos(builds,aliases,catalog){const out=new Map();for(const [,names,tags] of builds){for(const name of names){const id=String(aliases[name]??'');if(!catalog[id]?.[2])continue;let rank,note;if(tags.includes('trap')){rank='warning';note='주의 사례';}else if(names.length>1||tags.includes('blackTech')||tags.includes('entertainment')){rank='conditional';note='조합 조건: '+names.join(' + ');}else if(tags.includes('god')){rank='S';note='공개 고점 사례';}else if(tags.includes('strong')){rank='A';note='공개 실전 사례';}else{rank='B';note='공개 단일 조합 사례';}const prev=out.get(id);if(!prev||order(rank)<order(prev.rank))out.set(id,{rank,note});}}return out;}
   function forChampion(data,name,id,aliases,catalog){const out=new Map();if(!data||typeof data.source!=='string'||!data.source.trim()||typeof data.patch!=='string'||!data.patch.trim())return out;const rows=data.champions?.[id]??data.champions?.[name];if(!Array.isArray(rows))return out;for(const row of rows){if(!row||typeof row!=='object')continue;const key=String(row.id??aliases[row.name]??'');if(!catalog[key]?.[2]||!ranks.slice(0,6).includes(row.rank))continue;const r={rank:row.rank};if(Number.isInteger(row.position)&&row.position>0)r.position=row.position;if(Number.isInteger(row.top)&&row.top>0)r.top=row.top;for(const k of ['pickRate','winRate','games'])if(typeof row[k]==='number'&&Number.isFinite(row[k])&&row[k]>=0&&(k==='games'?Number.isInteger(row[k]):row[k]<=100))r[k]=row[k];out.set(key,r);}return out;}
   let promise;function load(){return promise||(promise=fetch('./champion-augment-ranks.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('rank data');return r.json();}).catch(()=>null));}
@@ -54,5 +55,5 @@ const GuideRank=(()=>{
   function coverage(names){return {total:names.length,ready:names.filter(n=>cached(n)).length,complete:names.filter(n=>cached(n)?.complete===true).length};}
   function stale(name){const x=cached(name);return !x||Date.now()-Date.parse(x.fetchedAt)>3600000;}
   function dump(){const result={...shared};for(const [name,data] of live){if(!result[name]||Date.parse(data.fetchedAt)>=Date.parse(result[name].fetchedAt))result[name]=data;}return result;}
-  return {coverage,order,fromCombos,forChampion,load,parseSource,request,hydrate,cached,remember,stale,dump};
+  return {coverage,order,compare,fromCombos,forChampion,load,parseSource,request,hydrate,cached,remember,stale,dump};
 })();

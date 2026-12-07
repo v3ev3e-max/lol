@@ -577,9 +577,9 @@ function renderLicensedGuide(name,search=''){
   for(const g of local){const seen=new Set();for(const n of g.augments){const id=String(augmentAliases[n]??n);if(seen.has(id))continue;seen.add(id);const a=tally.get(id)||{n:0,w:0};a.n++;a.w+=g.win?1:0;tally.set(id,a);}}
   const builds=byChampionCombos.get(name)||[];
   const recommendations=new Map();
-  const guide=panel('등급별 추천 증강','추천 등급 S~D · 증강 자체 등급은 프리즘·골드·실버입니다.');
+  const guide=panel('등급별 추천 증강','추천 등급 S~D · 증강 자체 등급은 프리즘·골드·실버입니다.');guide.classList.add('color-guide');
   const status=element('p','원본 등급 확인 중…','guide-rank-status');guide.append(status);const topPanel=element('section','','guide-top-panel');guide.append(topPanel);
-  const filter=selectField([['rank','원본 추천 순위'],['public','챔피언 선택률순'],['name','증강 이름순']],'증강 정렬');
+  const filter=selectField([['rank','랭크순 · 선택률 높은 순'],['public','챔피언 선택률 높은 순'],['source','원본 추천 순위'],['name','증강 이름순']],'증강 정렬');
   const scope=selectField([['recommend','원본 등급 전체'],['all','전체 현행 증강'],['local','등록 원판 실전 기록']],'표시 범위');
   const controls=element('div','','controls');controls.append(filter,scope);guide.append(controls);
   const grid=element('div','','guide-rarity-grid');guide.append(grid);root.append(guide);
@@ -588,13 +588,13 @@ function renderLicensedGuide(name,search=''){
     const ranked=external||recommendations;
     status.textContent=external?ranked.size+'개 추천 증강'+sourceDetail:sourceState;topPanel.replaceChildren();if(!external&&scope.value==='recommend')return;const top=[...ranked].filter(([id,r])=>r.top).sort((a,b)=>a[1].top-b[1].top);if(top.length&&scope.value!=='local'){topPanel.append(element('h4',name+' 추천 증강 TOP '+top.length));const topList=element('div','','guide-top-list');for(const [id,r] of top){const n=augmentCatalog[id][0];if(!lookupText(n,search))continue;const row=element('div','','guide-top-row');row.append(element('span',String(r.top),'guide-top-number'),augmentChip(n,id),element('span',r.rank+'랭크','guide-rank-badge rank-'+r.rank));topList.append(row);}topPanel.append(topList);}
     for(const [rarity,label] of [['prismatic','프리즘'],['gold','골드'],['silver','실버']]){
-      const card=element('section','','guide-rarity');
+      const card=element('section','','guide-rarity');card.dataset.rarity=rarity;
       const entries=Object.entries(augmentCatalog).filter(([id,[n,r,active]])=>active&&r===rarity&&lookupText(n,search)&&(scope.value==='all'||(scope.value==='local'?tally.has(id):ranked.has(id))));
-      entries.sort(([a,[an]],[b,[bn]])=>(filter.value==='name'?0:filter.value==='public'?(ranked.get(b)?.pickRate??-1)-(ranked.get(a)?.pickRate??-1):(ranked.get(a)?.position??999)-(ranked.get(b)?.position??999)||GuideRank.order(ranked.get(a)?.rank)-GuideRank.order(ranked.get(b)?.rank))||an.localeCompare(bn,'ko'));
+      entries.sort(([a,[an]],[b,[bn]])=>GuideRank.compare(ranked.get(a),ranked.get(b),filter.value)||an.localeCompare(bn,'ko'));
       card.append(element('h4',label+' · '+entries.length+'개'));const rows=element('div','','guide-augment-rows');
-      for(const [id,[n]] of entries){const count=tally.get(id),rec=ranked.get(id),r=element('div','','guide-augment-row'),left=element('div','','guide-augment-name'),right=element('div','','guide-augment-metrics');left.append(augmentChip(n,id));
+      for(const [index,[id,[n]]] of entries.entries()){const count=tally.get(id),rec=ranked.get(id),r=element('div','','guide-augment-row'),left=element('div','','guide-augment-name'),right=element('div','','guide-augment-metrics');left.append(augmentChip(n,id));
         if(scope.value==='local'){right.append(element('span',count.n+'회 · '+(100*count.n/obs.n).toFixed(1)+'%'),element('small',count.n>=10?'등록 승률 '+(100*count.w/count.n).toFixed(1)+'%':'승률 표본 부족'));}
-        else {if(rec){if(rec.position)left.prepend(element('small',rec.position+'위','guide-source-position'));const badge=element('span',rec.rank==='conditional'?'조건부':rec.rank==='warning'?'주의':rec.rank+'랭크','guide-rank-badge rank-'+rec.rank);right.append(badge);if(rec.note)left.append(element('small',rec.note));if(external){if(rec.pickRate!=null)right.append(element('small','챔피언 선택률 '+rec.pickRate.toFixed(1)+'%'));if(rec.winRate!=null)right.append(element('small','챔피언 승률 '+rec.winRate.toFixed(1)+'%'));if(rec.games!=null)right.append(element('small','표본 '+rec.games.toLocaleString('ko-KR')+'건'));}}else right.append(element('small','추천 등급 미제공'));}
+        else {if(rec){const pos=element('small',(index+1)+'위','guide-source-position');if(rec.position)pos.title='원본 추천 순위 '+rec.position+'위';left.prepend(pos);const badge=element('span',rec.rank==='conditional'?'조건부':rec.rank==='warning'?'주의':rec.rank+'랭크','guide-rank-badge rank-'+rec.rank);right.append(badge);if(rec.note)left.append(element('small',rec.note));if(external){if(rec.pickRate!=null)right.append(element('small','챔피언 선택률 '+rec.pickRate.toFixed(1)+'%'));if(rec.winRate!=null)right.append(element('small','챔피언 승률 '+rec.winRate.toFixed(1)+'%'));if(rec.games!=null)right.append(element('small','표본 '+rec.games.toLocaleString('ko-KR')+'건'));}}else right.append(element('small','추천 등급 미제공'));}
         r.append(left,right);rows.append(r);}
       if(!entries.length)rows.append(element('p',scope.value==='recommend'?'확인된 추천 등급 없음':'해당 증강 없음'));card.append(rows);grid.append(card);
     }
@@ -1331,7 +1331,7 @@ function renderAccountRanking(){
     const name=element('span',a.name,'rank-name'),weight=element('strong',measured?a.w.toFixed(1)+'t':'측정 대기','rank-weight');
     const label=element('span',measured?(i===0?'최중량 · ':'')+title.split(' · ')[0]:'검수 대기','rank-title');
     const stats=element('small',measured?'최근 10경기 '+a.form.losses+'패 · '+a.form.streak+(a.form.win?'연승':'연패'):'10경기부터 중량 측정','rank-joke');
-    button.title=title+' · '+joke;
+    if(measured)button.dataset.place=String(i+1);else delete button.dataset.place;button.title=title+' · '+joke;
     button.replaceChildren(element('span',measured?String(i+1):'—','rank-number'),GymPlates.image(measured?a.w:null,'rank-plate-art'),name,weight,label,stats);
     button.setAttribute('aria-label',a.name+' '+(measured?a.w.toFixed(1)+'t':'측정 대기')+' 원판 분석');
     rows.push(button);
@@ -1345,7 +1345,7 @@ function renderHome(){
   const measured=ranked.filter(x=>x.p.records.length>=10),all=profiles.flatMap(p=>p.records),fmt=w=>w==null?'—':w.toFixed(1)+'t';
   const stats=byId('home-stats');stats.replaceChildren();
   for(const [label,value] of [['등록 원판',profiles.length+'장'],['최중량',fmt(measured[0]?.w)],['평균 중량',fmt(measured.length?measured.reduce((n,x)=>n+x.w,0)/measured.length:null)]]){const card=element('div','','home-stat');card.append(element('small',label),element('strong',value));stats.append(card);}
-  const root=byId('home-ranks');root.replaceChildren();ranked.forEach(({p,w},i)=>{const row=element('button','','home-rank');row.type='button';row.append(element('span',p.records.length>=10?String(i+1):'—','home-rank-num'),GymPlates.image(p.records.length>=10?w:null,'home-plate'),element('span',p.player,'home-name'),element('strong',p.records.length>=10?fmt(w):'측정 대기','home-weight'));row.onclick=()=>openTraining(p.player);const form=element('span','','home-form');const recent=trainingOrder(p.records).slice(0,10);form.setAttribute('aria-label','최근 '+recent.length+'경기, 최신순: '+recent.map(g=>g.win?'승':'패').join(' '));recent.forEach(g=>{const mark=element('span',g.win?'승':'패',g.win?'form-win':'form-loss');form.append(mark);});row.append(form);root.append(row);});
+  const root=byId('home-ranks');root.replaceChildren();ranked.forEach(({p,w},i)=>{const row=element('button','','home-rank');row.type='button';if(p.records.length>=10)row.dataset.place=String(i+1);row.append(element('span',p.records.length>=10?String(i+1):'—','home-rank-num'),GymPlates.image(p.records.length>=10?w:null,'home-plate'),element('span',p.player,'home-name'),element('strong',p.records.length>=10?fmt(w):'측정 대기','home-weight'));row.onclick=()=>openTraining(p.player);const form=element('span','','home-form');const recent=trainingOrder(p.records).slice(0,10);form.setAttribute('aria-label','최근 '+recent.length+'경기, 최신순: '+recent.map(g=>g.win?'승':'패').join(' '));recent.forEach(g=>{const mark=element('span',g.win?'승':'패',g.win?'form-win':'form-loss');form.append(mark);});row.append(form);root.append(row);});
   if(!ranked.length)root.append(element('p','등록 원판이 없습니다.'));
   const recent=byId('home-recent');recent.replaceChildren();const seen=new Set();for(const g of trainingOrder(games)){if(seen.has(g.id))continue;seen.add(g.id);const row=element('button','','home-match '+(g.win?'home-win':'home-loss'));row.type='button';row.append(element('strong',g.win?'승리':'패배','home-result'));const icon=gameIcon('c'+g.championId);if(icon)row.append(icon);const names=element('span','','home-match-copy');names.append(element('strong',g.champion),element('small',g.player));row.append(names,element('span','상세 ›','home-go'));row.onclick=()=>openExactMatch(g.player,g.id);recent.append(row);if(seen.size===6)break;}
   if(!seen.size)recent.append(element('p','최근 경기 기록이 없습니다.'));
@@ -1489,10 +1489,10 @@ window.addEventListener('message',event=>{
   if(!supportedExtensions.has(event.data.version))return;
   extensionVerified=true;connectedExtension=event.data.version;
   if(!adminUnlocked)return;
-  byId('extension-status').textContent='웹 1.8.3 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+  byId('extension-status').textContent='웹 1.8.4 · 연결된 확장 프로그램 '+event.data.version+' ✓';
 });
 window.postMessage({type:'mayhem-refresh-probe',id:probeId},location.origin==='null'?'*':location.origin);
-setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.8.3 · 확장 프로그램 1.4.9 미확인 (설치/새로고침 필요)';},2500);
+setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.8.4 · 확장 프로그램 1.4.9 미확인 (설치/새로고침 필요)';},2500);
 function finishRefresh(message){
   clearTimeout(refreshTimer);
   requestId='';
@@ -1598,7 +1598,7 @@ window.addEventListener('message',event=>{
   if(event.data.type==='mayhem-refresh-ready'){
     if(refreshReady)return;
     refreshReady=true;extensionVerified=true;connectedExtension=event.data.version;
-    byId('extension-status').textContent='웹 1.8.3 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+    byId('extension-status').textContent='웹 1.8.4 · 연결된 확장 프로그램 '+event.data.version+' ✓';
     clearTimeout(refreshTimer);
     activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · PlayARAM.gg에서 갱신 및 조회 중…'+(event.data.version?' (v'+event.data.version+')':'');
     refreshTimer=setTimeout(()=>{if(batch.partial){batch.ok++;batch.warnings.push(target+' 우선 반영 유지 · 추가 수집 시간 초과');}else batch.errors.push(target+' (갱신 시간 초과)');nextRefresh();},480000);

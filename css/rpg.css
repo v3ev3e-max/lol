@@ -10,3 +10,10 @@
 .rpg-quest{display:grid;align-content:start;gap:.45rem;background:#192a35;border:1px solid #405665;padding:.8rem;border-radius:.65rem;min-width:0}
 .rpg-quest.locked{opacity:.66}.rpg-quest small,.rpg-hint{color:#b6c8d1}.rpg-quest strong{font-size:1.05rem;color:#ebdbb8}.rpg-ranking{padding-left:2rem}.rpg-ranking li{padding:.45rem;border-bottom:1px solid #38515d}
 .rpg-coach{padding:.6rem;border-left:3px solid #d4a75e;background:#2b2923;margin:.6rem 0;color:#e6cb9d}
+
+/* PATCH 12: compact weight and quest cards */
+.rpg-weight-panel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin:.65rem 0}
+.rpg-weight-panel>div{min-width:0;display:grid;gap:.25rem;padding:.65rem;border:1px solid #735c40;border-radius:.6rem;background:linear-gradient(145deg,#30291f,#1b2932)}
+.rpg-weight-panel strong{color:#f0c48e;font-size:1.12rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.rpg-weight-panel small,.rpg-weight-summary{color:#c5d3d9;overflow-wrap:anywhere}
+.rpg-mission-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.5rem}.rpg-mission{padding:.65rem;gap:.35rem}.mission-head{display:flex;align-items:start;justify-content:space-between;gap:.45rem;min-width:0}.mission-head strong{font-size:.92rem;overflow-wrap:anywhere}.mission-reduction{color:#efbd85;flex:none;font-variant-numeric:tabular-nums}.mission-progress{font-size:.8rem;color:#c7d4da;overflow-wrap:anywhere}.rpg-mission.mission-done{background:linear-gradient(145deg,#1b3530,#1b2932);border-color:#5e9d88}.mission-done .mission-reduction,.mission-done .mission-progress{color:#a2e5ce}.mission-done progress{accent-color:#78c6a7}
+@media(max-width:600px){.rpg-weight-panel{grid-template-columns:repeat(2,minmax(0,1fr))}.rpg-mission-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rpg-mission{padding:.5rem}.mission-head{flex-wrap:wrap;gap:.15rem}.mission-head strong{font-size:.84rem}.mission-progress{font-size:.74rem}}

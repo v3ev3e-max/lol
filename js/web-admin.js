@@ -16,7 +16,7 @@
    adminUnlocked=on;
    for(const id of ['admin-panel','dock-admin','register','extension-download','notice-admin-panel'])$(id).hidden=!on;
    $('admin-open').textContent='관리자 설정';
-   status('extension-status',on?(extensionVerified?'웹 1.8.4 · 확장 프로그램 '+connectedExtension+' 연결':'웹 1.8.4 · 확장 프로그램 1.4.9 권장 · 연결 확인 필요'):'웹 1.8.4 · 조회 전용');
+   status('extension-status',on?(extensionVerified?'웹 1.8.5 · 확장 프로그램 '+connectedExtension+' 연결':'웹 1.8.5 · 확장 프로그램 1.4.10 권장 · 연결 확인 필요'):'웹 1.8.5 · 조회 전용');
  }
  function save(kind,data){
    if(!adminUnlocked)return false;
@@ -41,7 +41,7 @@
  const syncRequest=(type,snapshot)=>new Promise(resolve=>{
    const id=globalThis.crypto?.randomUUID?.()||'sync-'+Date.now()+'-'+Math.random();
    const done=result=>{clearTimeout(timer);window.removeEventListener('message',onMessage);resolve(result);};
-   const onMessage=e=>{if(e.source===window&&e.origin===location.origin&&e.data?.type==='mayhem-public-result'&&e.data.id===id&&e.data.version==='1.4.9')done(e.data.result||{ok:false,error:'응답 없음'});};
+   const onMessage=e=>{if(e.source===window&&e.origin===location.origin&&e.data?.type==='mayhem-public-result'&&e.data.id===id&&e.data.version==='1.4.10')done(e.data.result||{ok:false,error:'응답 없음'});};
    const timer=setTimeout(()=>done({ok:false,error:'확장 프로그램 응답 시간 초과 · 게시 상태를 확인하고 재시도하세요.'}),type==='mayhem-public-publish'?240000:6000);
    window.addEventListener('message',onMessage);
    window.postMessage({type,id,...(snapshot?{snapshot}:{})},location.origin==='null'?'*':location.origin);
@@ -78,14 +78,14 @@
  }
  let guidePublishTimer;
  function scheduleGuidePublish(){clearTimeout(guidePublishTimer);guidePublishTimer=setTimeout(()=>{if(!adminUnlocked||batch||guideRunning)return;if(publishing||guideSinglePending){scheduleGuidePublish();return;}publishRecords();},3000);}
- function updateCoverage(){const names=Object.keys(championSlugs), c=GuideRank.coverage(names), publicCount=names.filter(n=>Array.isArray(published.records?.guides?.[n]?.champions?.[n])&&published.records.guides[n].champions[n].length).length;$('guide-coverage').textContent='공개 '+publicCount+'/'+c.total+' · 이 PC 수집 '+c.ready+'/'+c.total+' · 전체 순위 확인 '+c.complete+'/'+c.total;}
+ function updateCoverage(){const names=Object.keys(championSlugs), c=GuideRank.coverage(names), publicCount=names.filter(n=>Array.isArray(published.records?.guides?.[n]?.champions?.[n])&&published.records.guides[n].champions[n].length).length;$('guide-coverage').textContent='공개 '+publicCount+'/'+c.total+' · 이 PC 수집 '+c.ready+'/'+c.total+' · 전체 순위 확인 '+c.complete+'/'+c.total+' · 공개 아이템 '+names.filter(n=>ItemGuide.has(published.records?.guides?.[n])).length+'/'+c.total+' · 이 PC 아이템 '+names.filter(n=>ItemGuide.has(GuideRank.cached(n))).length+'/'+c.total;}
  function saveNoticeDraft(data){if(!adminUnlocked)return false;noticesDirty=true;const saved=save('notices',data);save('records',snapshot());if(!guideRunning&&!batch)scheduleGuidePublish();return saved;}
  globalThis.MayhemLocalAdmin={scheduleGuidePublish,saveRecords:()=>save('records',snapshot()),saveNotices:saveNoticeDraft,publishRecords,isPublishing:()=>publishing,isGuideRunning:()=>guideRunning};
  $('guide-sync-stop').onclick=()=>{guideStop=true;$('guide-sync-status').textContent='현재 챔피언 수집이 끝나면 저장합니다…';};
  $('guide-sync-all').onclick=async()=>{
    if(!adminUnlocked||guideRunning||batch||publishing)return;if(guideSinglePending){$('guide-sync-status').textContent='현재 공략 조회 완료 후 다시 실행하세요.';return;}
    guideRunning=true;guideStop=false;$('publish-now').disabled=true;clearTimeout(guidePublishTimer);$('guide-sync-all').disabled=true;$('guide-sync-stop').disabled=false;
-   const all=Object.keys(championSlugs),targets=all.filter(n=>!GuideRank.cached(n)?.complete||GuideRank.stale(n));
+   const all=Object.keys(championSlugs),targets=all.filter(n=>!GuideRank.cached(n)?.complete||!ItemGuide.has(GuideRank.cached(n))||GuideRank.stale(n));
    const progress=$('guide-sync-progress');progress.max=Math.max(1,targets.length);progress.value=0;
    let done=0,ok=0,partial=0,failed=[],changed=0,consecutive=0,publishedOK=true;
    try{

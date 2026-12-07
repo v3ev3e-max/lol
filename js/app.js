@@ -558,10 +558,10 @@ async function collectChampionGuide(name){
   const slug=championSlugs[name];if(!slug)throw Error('챔피언 주소 없음');
   const response=await GuideRank.request(slug);
   const parsed=GuideRank.parseSource(response.html,name,augmentAliases,augmentCatalog);
-  const data={source:parsed.source,patch:parsed.patch,champions:{[name]:parsed.rows},fetchedAt:response.fetchedAt||new Date().toISOString(),complete:parsed.complete};
+  const data={source:parsed.source,patch:parsed.patch,champions:{[name]:parsed.rows},fetchedAt:response.fetchedAt||new Date().toISOString(),complete:parsed.complete,items:ItemGuide.parse(response.html)};
   if(!GuideRank.forChampion(data,name,allChampionData[name][0],augmentAliases,augmentCatalog).size)throw Error('일치하는 증강 없음');
   if(!adminUnlocked)throw Error('관리자 세션 종료');
-  return {data,changed:GuideRank.remember(name,data,parsed.complete),complete:parsed.complete};
+  return {data,changed:GuideRank.remember(name,data,parsed.complete),complete:parsed.complete&&ItemGuide.has(data)};
 }
 // Public guide: distinguish observed records, catalogue popularity, and editorial builds.
 function renderLicensedGuide(name,search=''){
@@ -573,6 +573,7 @@ function renderLicensedGuide(name,search=''){
   if(slug)links.append(publicLink('원본 순위','https://jeungba.gg/champions/'+slug+'/'));
   links.append(publicLink('공개 조합 데이터 (CC BY 4.0)','https://arammayhem.com/data/'));
   const credit=element('details','','guide-credit');credit.append(element('summary','공략 정보 및 출처'),links);header.append(credit);root.append(header);
+  renderItemGuide(name,search,false);
   const tally=new Map();
   for(const g of local){const seen=new Set();for(const n of g.augments){const id=String(augmentAliases[n]??n);if(seen.has(id))continue;seen.add(id);const a=tally.get(id)||{n:0,w:0};a.n++;a.w+=g.win?1:0;tally.set(id,a);}}
   const builds=byChampionCombos.get(name)||[];
@@ -605,16 +606,32 @@ function renderLicensedGuide(name,search=''){
     if(!adminUnlocked||activeMainTab!=='guide'||!slug||!guide.isConnected||globalThis.MayhemLocalAdmin?.isGuideRunning()||globalThis.MayhemLocalAdmin?.isPublishing()||batch)return;
     guideSinglePending++;
     refreshSource.disabled=true;refreshSource.hidden=true;if(!external){sourceState='추천 증강 확인 중…';draw();}
-    try{const result=await collectChampionGuide(name);if(result.changed&&adminUnlocked){globalThis.MayhemLocalAdmin?.saveRecords();globalThis.MayhemLocalAdmin?.scheduleGuidePublish();}if(!guide.isConnected)return;useData(GuideRank.cached(name)||result.data);}
+    try{const result=await collectChampionGuide(name);if(result.changed&&adminUnlocked){globalThis.MayhemLocalAdmin?.saveRecords();globalThis.MayhemLocalAdmin?.scheduleGuidePublish();}if(!guide.isConnected)return;useData(GuideRank.cached(name)||result.data);const itemCard=root.querySelector('.item-guide-panel');if(itemCard)itemCard.dispatchEvent(new Event('itemupdate'));}
     catch(error){if(!guide.isConnected)return;if(!external){sourceState='공략 수집 실패 · '+String(error.message).slice(0,120);draw();refreshSource.hidden=!adminUnlocked;}}
     finally{guideSinglePending--;if(guide.isConnected)refreshSource.disabled=false;}
   }
   const cached=GuideRank.cached(name);if(cached)useData(cached);
-  GuideRank.load().then(data=>{if(!guide.isConnected)return;if(!external)useData(data);if(adminUnlocked&&activeMainTab==='guide'&&(!external||GuideRank.stale(name)))loadLive();else if(!external){sourceState='아직 공개된 추천 증강이 없습니다. 수집·게시 완료 후 자동 표시됩니다.';draw();}}).catch(()=>{if(guide.isConnected&&!external){sourceState='공개 공략 확인 중 · 아직 게시되지 않았습니다.';draw();}});
+  GuideRank.load().then(data=>{if(!guide.isConnected)return;if(!external)useData(data);if(adminUnlocked&&activeMainTab==='guide'&&(!external||GuideRank.stale(name)||!ItemGuide.has(GuideRank.cached(name))))loadLive();else if(!external){sourceState='아직 공개된 추천 증강이 없습니다. 수집·게시 완료 후 자동 표시됩니다.';draw();}}).catch(()=>{if(guide.isConnected&&!external){sourceState='공개 공략 확인 중 · 아직 게시되지 않았습니다.';draw();}});
   const matches=builds.filter(([,a,t])=>!search||a.some(n=>lookupText(n,search))||t.some(n=>lookupText(comboTypes[n]||n,search)));
   const combo=panel('공개 조합 사례 · '+matches.length+'개','ARAM Mayhem 제보 기반이며 승률 순위나 확정 추천이 아닙니다.');
   if(matches.length){const list=element('div','','licensed-grid');for(const row of matches)list.append(licensedCard(row,local));combo.append(list);}else combo.append(element('p',builds.length?'검색 조건에 맞는 조합 없음':'내장 공개 조합 없음 · 증바GG 원본 공략에서 확인하세요.'));
   combo.append(sourceCredit('데이터 출처: arammayhem.com (CC BY 4.0)','https://arammayhem.com/data/'));root.append(combo);
+}
+function renderItemGuide(name,search,full){
+ const root=byId('guide'),card=panel(name+' · 아이템 공략','공개 패치 통계와 등록 원판의 최종 장착 기록을 구분합니다.');card.classList.add('item-guide-panel');root.append(card);
+ const content=element('div','','item-guide-content');card.append(content);
+ const slug=championSlugs[name];if(slug)card.append(publicLink('전체 원본 아이템 공략 확인','https://jeungba.gg/champions/'+slug+'/'));
+ const button=makeButton('아이템 공략 자세히',()=>openChampion(name,'item-guide'));if(!full)card.append(button);
+ const iconIds=new Map(games.flatMap(g=>g.items||[]).map(([id,n])=>[n,id]));
+ function item(n){const chip=element('span','','combo-chip');const id=iconIds.get(n),icon=id&&gameIcon('i'+id);if(icon)chip.append(icon);chip.append(element('span',n,'chip-label'));return chip;}
+ function draw(){content.replaceChildren();const data=GuideRank.cached(name),rows=ItemGuide.has(data)?data.items:[];
+  if(rows.length){content.append(element('p','공개 통계 · 패치 '+data.patch+' · '+rows.length+'개 항목'));
+   for(const [kind,label] of Object.entries(ItemGuide.kinds)){const list=rows.filter(r=>r.kind===kind&&(!full||r.names.some(n=>lookupText(n,search))));if(!list.length||!full&&!['path','boots'].includes(kind))continue;const section=element('section','','item-guide-section');section.append(element('h4',label));const sorted=[...list].sort((a,b)=>b.rate-a.rate);for(const r of full?sorted:sorted.slice(0,3)){const row=element('div','','item-guide-row'),chips=element('div','','combo-parts');r.names.forEach((n,i)=>{if(i&&kind==='path')chips.append(element('span','›'));chips.append(item(n));});row.append(chips);const metrics=element('div','','item-guide-metrics');if(r.rank)metrics.append(element('span',r.rank+'랭크','guide-rank-badge rank-'+r.rank));metrics.append(element('span',r.rate.toFixed(1)+'%'));row.append(metrics);section.append(row);}content.append(section);}
+  }else content.append(element('p','공개 아이템 통계 미게시 · 관리자 공략 갱신 후 표시됩니다.'));
+  if(full){const local=games.filter(g=>g.champion===name&&g.items?.length),counts=new Map();for(const g of local)for(const [id,n] of new Map(g.items)){const e=counts.get(id)||{n,count:0,w:0};e.count++;e.w+=g.win?1:0;counts.set(id,e);}const section=element('section','','item-guide-section');section.append(element('h4','등록 전적 · 최종 장착 아이템'),element('p',local.length+'경기 · 구매 순서 아님'));for(const e of [...counts.values()].filter(x=>lookupText(x.n,search)).sort((a,b)=>b.count-a.count)){const row=element('div','','item-guide-row');row.append(item(e.n),element('span',e.count+'회 · '+percent(100*e.count/local.length)));section.append(row);}content.append(section);}
+ }
+ card.addEventListener('itemupdate',draw);draw();
+ if(full&&adminUnlocked){const b=makeButton('현재 챔피언 공략 갱신',async()=>{if(batch||guideSinglePending||MayhemLocalAdmin.isGuideRunning()||MayhemLocalAdmin.isPublishing())return;b.disabled=true;guideSinglePending++;try{await collectChampionGuide(name);MayhemLocalAdmin.saveRecords();MayhemLocalAdmin.scheduleGuidePublish();draw();}catch(e){content.prepend(element('p','수집 실패 · '+e.message));}finally{guideSinglePending--;b.disabled=false;}});card.append(b);}
 }
 function licensedCard([name,augments,types,url],records=[]){
   const card=element('article','','guide-card licensed-card');
@@ -823,12 +840,12 @@ function renderBest(search){
  filter.onchange=update;update();
 }
 function renderComboAtlas(search){
- const root=byId('guide'),card=panel('실전 증강 조합','등록 전적에서 함께 선택한 증강 2개를 기준으로 집계합니다. 적은 표본은 강력한 시너지의 근거가 아닙니다.');
- const map=new Map();for(const g of games){const names=[...new Set(g.augments)].sort();for(let i=0;i<names.length;i++)for(let j=i+1;j<names.length;j++){const pair=[names[i],names[j]],id=JSON.stringify(pair);const e=map.get(id)||{pair,records:[]};e.records.push(g);map.set(id,e);}}
+ const root=byId('guide'),card=panel('실전 증강 조합','등록 전적에서 함께 선택한 증강 3개 이상를 기준으로 집계합니다. 적은 표본은 강력한 시너지의 근거가 아닙니다.');
+ const map=new Map();for(const g of games){const names=[...new Set(g.augments.map(n=>augmentCatalog[augmentAliases[n]]?.[0]||n))].sort();for(let size=3;size<=names.length;size++)for(const pair of augmentSets(names,size)){const id=JSON.stringify(pair);const e=map.get(id)||{pair,records:[]};e.records.push(g);map.set(id,e);}}
  const rows=[...map.values()].filter(x=>x.pair.some(n=>lookupText(n,search))).map(x=>({...x,...statsOf(x.records)})).sort((a,b)=>b.n-a.n||b.rate-a.rate);
  const out=element('div','','feature-list');for(const x of rows.slice(0,60)){const row=element('div','','feature-row');const chips=element('div','','combo-parts');x.pair.forEach(n=>chips.append(augmentChip(n)));row.append(chips,element('span',x.n+'경기 · '+percent(x.rate)));out.append(row);}card.append(out,publicLink('공개 시너지 조합 원본 보기',externalPages.combos));root.append(card);
  const examples=panel('공개 추천 조합','허용된 기존 ARAM Mayhem 제보 사례 · 챔피언별 공략에서 전체 확인');
- const picks=licensedCombos.filter(x=>x[1].length>1&&x[2].some(t=>t==='god'||t==='strong')&&(lookupText(x[0],search)||x[1].some(n=>lookupText(n,search))));const grid=element('div','','licensed-grid');
+ const picks=licensedCombos.filter(x=>x[1].length>=3&&x[2].some(t=>t==='god'||t==='strong')&&(lookupText(x[0],search)||x[1].some(n=>lookupText(n,search))));const grid=element('div','','licensed-grid');
  picks.slice(0,24).forEach(r=>grid.append(licensedCard(r,games)));examples.append(grid,element('p',picks.length+'개 사례 중 최대 24개 표시'));root.append(examples);
 }
 const officialPatch='https://www.leagueoflegends.com/ko-kr/news/game-updates/';
@@ -842,12 +859,12 @@ function renderExtra(mode,search){const root=byId('guide');root.replaceChildren(
  ({'champ-rank':()=>renderChampionRank(search),best:()=>renderBest(search),combos:()=>renderComboAtlas(search),patch:renderPatch,handbook:renderHandbook})[mode]();}
 
 const excludedGuideModes=new Set(['champ-rank','best','codex','destiny']);
-const publicModes=new Set(['guide','ideas','lab','gym-rank','combos','patch','handbook']);
+const publicModes=new Set(['item-guide','guide','ideas','lab','gym-rank','combos','patch','handbook']);
 // Keep data-backed tools visible only while a usable dataset exists.
 function guideModeAvailable(mode){
   if(excludedGuideModes.has(mode))return false;
   if(mode==='ideas')return comboIdeas.length>0||licensedCombos.length>0;
-  if(mode==='combos')return games.some(g=>new Set(g.augments||[]).size>=2)||licensedCombos.some(r=>r[1].length>=2&&r[2].some(t=>t==='god'||t==='strong'));
+  if(mode==='combos')return games.some(g=>new Set(g.augments||[]).size>=3)||licensedCombos.some(r=>r[1].length>=3&&r[2].some(t=>t==='god'||t==='strong'));
   if(mode==='lab'||mode==='gym-rank')return games.some(g=>Array.isArray(g.augments)&&g.augments.length>0);
   return true;
 }
@@ -899,8 +916,8 @@ function render(){
   const labMode=mode==='lab';
   const gymRankMode=mode==='gym-rank';
   const extraMode=newModes.includes(mode);
-  const guideMode=extraMode||labMode||gymRankMode||mode==='guide'||mode==='profile-guide'||ideasMode||destinyMode||tiersMode;
-  const championMode=['destiny','tiers','guide','profile-guide','pair','item','items','item-pairs','mixed','full-mixed'].includes(mode);
+  const guideMode=extraMode||labMode||gymRankMode||mode==='item-guide'||mode==='guide'||mode==='profile-guide'||ideasMode||destinyMode||tiersMode;
+  const championMode=['item-guide','destiny','tiers','guide','profile-guide','pair','item','items','item-pairs','mixed','full-mixed'].includes(mode);
   const topAugments=mode==='pair';
   const weightView=mode==='champion';
   byId('weight-control').hidden=!weightView;
@@ -943,7 +960,7 @@ function render(){
     records=playerRecords.filter(game=>game.champion===selected);
     if(selected){
       const copy=element('div');
-      const view={destiny:'운명의 무기 첫 전설 아이템',tiers:'등급별 증강 순위',guide:'공개 공략','profile-guide':'선택 원판 전적 공략',pair:'증강 TOP 4',item:'아이템 사용 순위',items:'최종 아이템 빌드','item-pairs':'아이템 2개 조합',mixed:'증강 × 아이템','full-mixed':'전체 증강 × 최종 빌드'}[mode];
+      const view={'item-guide':'아이템 공략',destiny:'운명의 무기 첫 전설 아이템',tiers:'등급별 증강 순위',guide:'공개 공략','profile-guide':'선택 원판 전적 공략',pair:'증강 TOP 4',item:'아이템 사용 순위',items:'최종 아이템 빌드','item-pairs':'아이템 2개 조합',mixed:'증강 × 아이템','full-mixed':'전체 증강 × 최종 빌드'}[mode];
       copy.append(element('h3',selected+' · '+view));
       if(!isPublic)copy.append(element('p',records.length+'경기 기준'));
       if(records.length){
@@ -984,9 +1001,9 @@ function render(){
     else if(isPublic){
       byId('guide').replaceChildren();
       byId('note').textContent='챔피언별 추천 증강 · 공개 조합 · 등록 전적을 구분하여 표시합니다.';
-      renderLicensedGuide(byId('champion-filter').value,search);
+      if(mode==='item-guide')renderItemGuide(byId('champion-filter').value,search,true);else renderLicensedGuide(byId('champion-filter').value,search);
     }else renderGuide(records,search);
-    if(extraMode||mode==='guide'){byId('source-links').replaceChildren();byId('source-links').hidden=true;}else renderSources(records[0]?.championId||championIds[byId('champion-filter').value]);
+    if(extraMode||mode==='guide'||mode==='item-guide'){byId('source-links').replaceChildren();byId('source-links').hidden=true;}else renderSources(records[0]?.championId||championIds[byId('champion-filter').value]);
     byId('stats').textContent=labMode||gymRankMode?'등록 전적 '+games.length+'건 · 실전 표본':destinyMode?'26.23 첫 전설 아이템':catalogMode?'26.23 증강 도감':ideasMode?'26.23 공개 조합':isPublic?'26.23 아수라장':records.length+'경기 기준';
     byId('result-nav').hidden=true;
     return;
@@ -1480,7 +1497,7 @@ let refreshTimer;
 let activeStatus=refreshStatus;
 let batch=null;
 let refreshReady=false;
-const supportedExtensions=new Set(['1.4.9']);
+const supportedExtensions=new Set(['1.4.10']);
 const probeId=globalThis.crypto?.randomUUID?.()||String(Date.now())+'-probe';
 let extensionVerified=false;
 let connectedExtension='';
@@ -1489,10 +1506,10 @@ window.addEventListener('message',event=>{
   if(!supportedExtensions.has(event.data.version))return;
   extensionVerified=true;connectedExtension=event.data.version;
   if(!adminUnlocked)return;
-  byId('extension-status').textContent='웹 1.8.4 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+  byId('extension-status').textContent='웹 1.8.5 · 연결된 확장 프로그램 '+event.data.version+' ✓';
 });
 window.postMessage({type:'mayhem-refresh-probe',id:probeId},location.origin==='null'?'*':location.origin);
-setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.8.4 · 확장 프로그램 1.4.9 미확인 (설치/새로고침 필요)';},2500);
+setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.8.5 · 확장 프로그램 1.4.10 미확인 (설치/새로고침 필요)';},2500);
 function finishRefresh(message){
   clearTimeout(refreshTimer);
   requestId='';
@@ -1567,7 +1584,7 @@ function advanceRefresh(){
   batch.partial=false;
   batch.accountNew=0;
   activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · 확장 프로그램 연결 중…';
-  refreshTimer=setTimeout(()=>{batch.errors.push(target+' (확장 1.4.9 응답 없음 · 구버전 제거 후 설치 및 새로고침 필요)' );nextRefresh();},15000);
+  refreshTimer=setTimeout(()=>{batch.errors.push(target+' (확장 1.4.10 응답 없음 · 구버전 제거 후 설치 및 새로고침 필요)' );nextRefresh();},15000);
   window.postMessage({type:'mayhem-refresh-request-v149',id:requestId,players:[target],knownDetailIds:[...MayhemMatch.index(profiles).byId].filter(([,d])=>MayhemMatch.full(d)).map(([id])=>id)},location.origin==='null'?'*':location.origin);
 }
 function nextRefresh(){
@@ -1598,7 +1615,7 @@ window.addEventListener('message',event=>{
   if(event.data.type==='mayhem-refresh-ready'){
     if(refreshReady)return;
     refreshReady=true;extensionVerified=true;connectedExtension=event.data.version;
-    byId('extension-status').textContent='웹 1.8.4 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+    byId('extension-status').textContent='웹 1.8.5 · 연결된 확장 프로그램 '+event.data.version+' ✓';
     clearTimeout(refreshTimer);
     activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · PlayARAM.gg에서 갱신 및 조회 중…'+(event.data.version?' (v'+event.data.version+')':'');
     refreshTimer=setTimeout(()=>{if(batch.partial){batch.ok++;batch.warnings.push(target+' 우선 반영 유지 · 추가 수집 시간 초과');}else batch.errors.push(target+' (갱신 시간 초과)');nextRefresh();},480000);

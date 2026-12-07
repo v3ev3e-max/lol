@@ -1,0 +1,106 @@
+/* 1.7.26 — final layout overrides; data, sync and game logic unchanged. */
+main{width:min(82rem,calc(100% - 28px));}
+main :where(section,article,nav,details,div,button,input,select){min-width:0;}
+:where(.controls,.section-title,.source-links,.notice-toolbar,.notice-admin-actions,.overview-tools,.rpg-toolbar,.match-toolbar,.filters){flex-wrap:wrap;align-items:center;gap:7px;}
+:where(.controls,.section-title,.source-links,.notice-toolbar,.notice-admin-actions,.overview-tools,.rpg-toolbar,.match-toolbar,.filters)>*{min-width:0;max-width:100%;}
+section,.analysis-tools,#account-dock{padding:14px;}
+#account-dock #players{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;gap:8px;align-items:stretch;}
+#players .account-rank-row{display:grid;grid-template-columns:22px 48px minmax(0,1fr) minmax(66px,max-content);grid-template-rows:minmax(20px,auto) minmax(18px,auto) minmax(18px,auto);gap:2px 7px;min-height:94px;padding:9px;align-content:center;align-items:center;text-align:left;}
+#players .rank-number{grid-area:1/1/4/2;width:22px;height:22px;min-height:22px;align-self:center;justify-self:center;}
+#players .rank-plate-art{grid-area:1/2/4/3;width:48px;height:48px;object-fit:contain;align-self:center;justify-self:center;}
+#players .rank-name{grid-area:1/3/2/4;font-size:.83rem;line-height:1.3;white-space:normal;overflow-wrap:anywhere;font-weight:750;}
+#players .rank-weight{grid-area:1/4/2/5;font-size:.94rem;line-height:1.2;white-space:nowrap;text-align:right;justify-self:end;align-self:center;}
+#players .rank-title{grid-area:2/3/3/5;font-size:.72rem;line-height:1.3;color:#d1c0a6;overflow-wrap:anywhere;}
+#players .rank-joke{grid-area:3/3/4/5;font-size:.72rem;line-height:1.3;color:#b8cad5;overflow-wrap:anywhere;align-self:center;}
+#players .account-all{min-height:40px;}
+#overview{align-items:stretch;gap:9px;}
+#overview .player-card{display:flex;flex-direction:column;gap:8px;padding:11px;min-width:0;}
+#overview .plate-display{display:grid;grid-template-columns:64px minmax(0,1fr);gap:9px;align-items:center;padding:9px;}
+#overview .member-plate-art{width:64px;height:64px;object-fit:contain;}
+.member-identity{display:grid;gap:2px;min-width:0;}
+#overview .member-identity h3{font-size:1rem;line-height:1.3;overflow-wrap:anywhere;}
+#overview .member-identity .card-id{font-size:.72rem;}
+#overview .member-metrics{display:flex;flex-wrap:wrap;gap:3px 9px;align-items:baseline;margin:0;}
+#overview .member-metrics .metric{font-size:.71rem;line-height:1.3;}
+#overview .member-metrics .metric b{font-size:1.05rem;}
+#overview .member-weight{font-size:1rem;margin-left:auto;}
+#overview .rpg-member{gap:5px;padding:8px;}
+#overview .rpg-level .forge-plate-art{width:32px;height:32px;}
+#overview .rpg-level strong{font-size:.85rem;}
+#overview .member-actions{margin-top:auto;}
+#overview .member-details summary{min-height:40px;}
+.gym-stat{min-width:0;overflow-wrap:anywhere;}
+.gym-stat strong{line-height:1.3;}
+.rpg-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:stretch;}
+.rpg-quest{grid-template-rows:auto auto auto 1fr auto;gap:5px;padding:10px;}
+.rpg-quest img{width:30px;height:30px;object-fit:contain;}
+.rpg-quest span,.rpg-quest small{overflow-wrap:anywhere;}
+.rpg-ranking li{overflow-wrap:anywhere;}
+.rpg-toolbar select{flex:1 1 200px;max-width:100%;}
+.guide-grid,.guide-rarity-grid,.guide-top-list{min-width:0;align-items:start;}
+.guide-top-row{grid-template-columns:20px minmax(0,1fr) auto;gap:5px;padding:6px;}
+.guide-top-row .guide-rank-badge{white-space:normal;}
+.guide-augment-row{align-items:start;}
+.guide-augment-metrics{justify-items:end;text-align:right;}
+.champion-combobox,.champion-picker,.champion-context{min-width:0;max-width:100%;}
+.champion-menu{max-width:100%;overscroll-behavior:contain;}
+.champion-menu button{min-height:44px;}
+.ml-summary{column-gap:7px;padding:9px;}
+.ml-who-copy,.ml-account,.ml-result small,.scoreboard-name{overflow-wrap:anywhere;}
+.ml-detail,.scoreboard,.scoreboard-team{min-width:0;}
+.scoreboard-build-icon{max-width:100%;}
+.scoreboard-value,.scoreboard-gold{font-variant-numeric:tabular-nums;}
+.notice-body{overflow-wrap:anywhere;}
+.admin-panel .controls a{padding:8px 4px;}
+@media(max-width:1100px){#account-dock #players{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:740px){
+ main{width:calc(100% - 16px);padding:8px 0 24px;}
+ section,.analysis-tools,#account-dock{padding:10px;margin:8px 0;}
+ .topbar{padding:8px;gap:6px;}
+ .topbar .main-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;}
+ .main-tabs button{font-size:.78rem;padding:6px;min-height:44px;}
+ #account-dock #players,#overview{grid-template-columns:minmax(0,1fr);gap:6px;}
+ #players .account-rank-row{min-height:82px;grid-template-columns:20px 44px minmax(0,1fr) minmax(60px,max-content);gap:2px 6px;padding:8px;}
+ #players .rank-number{width:20px;height:20px;min-height:20px;}
+ #players .rank-plate-art{width:44px;height:44px;}
+ #players .rank-name{font-size:.8rem;}
+ #players .rank-weight{font-size:.87rem;}
+ #players .rank-title,#players .rank-joke{font-size:.7rem;}
+ #topics{gap:4px;padding:5px;}
+ #topics button{flex:1 1 125px;min-height:44px;}
+ #more-account,#more-public{flex:1 1 100%;}
+ .filters{padding:7px;gap:6px;}
+ .filters #champion-search-control,.filters #champion-control{flex:1 1 100%;}
+ .filters #champion-control select{flex:1;}
+ .guide-top-list,.guide-rarity-grid,.guide-grid{grid-template-columns:minmax(0,1fr);}
+ .rpg-toolbar select{flex-basis:100%;width:100%;}
+ .rpg-toolbar button{flex:1 1 125px;min-height:44px;font-size:.77rem;}
+ .rpg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+ .rpg-quest{padding:8px;font-size:.77rem;}
+ .rpg-quest strong{font-size:.85rem;}
+ .match-toolbar button{min-height:44px;}
+ .match-actions,.match-filter{flex-wrap:wrap;}
+ .ml-summary{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 56px;gap:6px;padding:8px;}
+ .ml-result{grid-area:1/1/2/3;display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
+ .ml-who{grid-area:2/1/3/2;}.ml-metrics{grid-area:2/2/3/4;}.ml-toggle{grid-area:1/3/2/4;min-height:40px;}
+ .ml-build{grid-area:3/1/4/4;}.ml-teams{grid-area:4/1/5/4;display:flex;flex-wrap:wrap;gap:5px 12px;}
+ .ml-detail{padding:6px;}.scoreboard{padding:6px;}
+ .scoreboard-player{padding:7px 5px;gap:5px;}
+ .scoreboard-head{flex-wrap:wrap;gap:4px;}
+ .notice-title{min-height:44px;}
+ .admin-panel .controls>*{flex:1 1 100%;}
+ input,select,textarea{font-size:16px;}
+}
+@media(max-width:360px){
+ #players .account-rank-row{grid-template-columns:18px 36px minmax(0,1fr) minmax(56px,max-content);gap:2px 5px;}
+ #players .rank-number{width:18px;height:18px;min-height:18px;}
+ #players .rank-plate-art{width:36px;height:36px;}
+ #players .rank-name{font-size:.76rem;}
+ #players .rank-weight{font-size:.82rem;}
+ .rpg-grid{grid-template-columns:minmax(0,1fr);}
+ .ml-who .ml-portrait{width:30px;height:30px;flex-basis:30px;}
+ .ml-who .ml-portrait .game-icon{--icon-size:28px;}
+ .scoreboard-player{grid-template-columns:minmax(0,1.1fr) minmax(45px,.65fr) minmax(65px,1fr);}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;}}
+@media(max-width:360px){#players .account-rank-row{min-height:92px;}}

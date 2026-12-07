@@ -1292,7 +1292,10 @@ function renderAccountRanking(){
     button.className='account-rank-row';
     button.dataset.heavy=String(measured&&a.w>500);
     const name=element('span',a.name,'rank-name'),weight=element('strong',measured?a.w.toFixed(1)+'t':'측정 대기','rank-weight');
-    button.replaceChildren(element('span',measured?String(i+1):'—','rank-number'),GymPlates.image(measured?a.w:null,'rank-plate-art'),name,weight,element('small',(i===0&&measured?'최중량 · ':'')+(measured?title+' · ':'')+joke,'rank-joke'));
+    const label=element('span',measured?(i===0?'최중량 · ':'')+title.split(' · ')[0]:'검수 대기','rank-title');
+    const stats=element('small',measured?'최근 10경기 '+a.form.losses+'패 · '+a.form.streak+(a.form.win?'연승':'연패'):'10경기부터 중량 측정','rank-joke');
+    button.title=title+' · '+joke;
+    button.replaceChildren(element('span',measured?String(i+1):'—','rank-number'),GymPlates.image(measured?a.w:null,'rank-plate-art'),name,weight,label,stats);
     button.setAttribute('aria-label',a.name+' '+(measured?a.w.toFixed(1)+'t':'측정 대기')+' 원판 분석');
     rows.push(button);
   }
@@ -1350,9 +1353,9 @@ byId('overview').replaceChildren();
   const metrics=element('div','','member-metrics');metrics.append(metric,weight);
   const actions=element('div','','member-actions');actions.append(open);
   const plate=element('div','','plate-display');
-  plate.append(GymPlates.image(records.length>=10?gameLoad:null,'member-plate-art'));
-
-  card.append(element('h3',name),source,plate,metrics,bar,GymRPGUI.card(profile.player,records),actions,detail);
+  const identity=element('div','','member-identity');identity.append(element('h3',name),source,metrics);
+  plate.append(GymPlates.image(records.length>=10?gameLoad:null,'member-plate-art'),identity);
+  card.append(plate,bar,GymRPGUI.card(profile.player,records),actions,detail);
   byId('overview').append(card);
 }
 }
@@ -1430,10 +1433,10 @@ window.addEventListener('message',event=>{
   if(!supportedExtensions.has(event.data.version))return;
   extensionVerified=true;connectedExtension=event.data.version;
   if(!adminUnlocked)return;
-  byId('extension-status').textContent='웹 1.7.25 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+  byId('extension-status').textContent='웹 1.7.26 · 연결된 확장 프로그램 '+event.data.version+' ✓';
 });
 window.postMessage({type:'mayhem-refresh-probe',id:probeId},location.origin==='null'?'*':location.origin);
-setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.7.25 · 확장 프로그램 1.4.8 미확인 (설치/새로고침 필요)';},2500);
+setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.7.26 · 확장 프로그램 1.4.8 미확인 (설치/새로고침 필요)';},2500);
 function finishRefresh(message){
   clearTimeout(refreshTimer);
   requestId='';
@@ -1539,7 +1542,7 @@ window.addEventListener('message',event=>{
   if(event.data.type==='mayhem-refresh-ready'){
     if(refreshReady)return;
     refreshReady=true;extensionVerified=true;connectedExtension=event.data.version;
-    byId('extension-status').textContent='웹 1.7.25 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+    byId('extension-status').textContent='웹 1.7.26 · 연결된 확장 프로그램 '+event.data.version+' ✓';
     clearTimeout(refreshTimer);
     activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · PlayARAM.gg에서 갱신 및 조회 중…'+(event.data.version?' (v'+event.data.version+')':'');
     refreshTimer=setTimeout(()=>{if(batch.partial){batch.ok++;batch.warnings.push(target+' 우선 반영 유지 · 추가 수집 시간 초과');}else batch.errors.push(target+' (갱신 시간 초과)');nextRefresh();},480000);

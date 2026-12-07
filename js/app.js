@@ -1,4 +1,5 @@
 let adminUnlocked=false;
+let guideSinglePending=0;
 const recipes={"1001":{"name":"장화","from":[]},"1004":{"name":"요정의 부적","from":[]},"1006":{"name":"원기 회복의 구슬","from":[]},"1011":{"name":"거인의 허리띠","from":["1028"]},"1018":{"name":"민첩성의 망토","from":[]},"1026":{"name":"방출의 마법봉","from":[]},"1027":{"name":"사파이어 수정","from":[]},"1028":{"name":"루비 수정","from":[]},"1029":{"name":"천 갑옷","from":[]},"1031":{"name":"쇠사슬 조끼","from":["1029"]},"1033":{"name":"마법무효화의 망토","from":[]},"1036":{"name":"롱소드","from":[]},"1037":{"name":"곡괭이","from":[]},"1038":{"name":"B.F. 대검","from":[]},"1042":{"name":"단검","from":[]},"1043":{"name":"곡궁","from":["1042"]},"1052":{"name":"증폭의 고서","from":[]},"1053":{"name":"흡혈의 낫","from":["1036"]},"1057":{"name":"음전자 망토","from":["1033"]},"1058":{"name":"쓸데없이 큰 지팡이","from":[]},"2003":{"name":"체력 물약","from":[]},"2019":{"name":"강철 인장","from":["1029","1036","1029"]},"2020":{"name":"야수화","from":["2022","1037"]},"2021":{"name":"땅굴 채굴기","from":["1036","1028"]},"2022":{"name":"빛나는 티끌","from":[]},"2031":{"name":"충전형 물약","from":[]},"2051":{"name":"수호자의 뿔피리","from":[]},"2065":{"name":"슈렐리아의 군가","from":["3113","4642"]},"2420":{"name":"추적자의 팔목 보호대","from":["1052","1029","1052"]},"2421":{"name":"부서진 팔목 보호대","from":["1052","1029","1052"]},"2501":{"name":"지배자의 피갑옷","from":["2021","2021"]},"2502":{"name":"끝없는 절망","from":["1031","3067","1028"]},"2503":{"name":"어둠불꽃 횃불","from":["3802","2508"]},"2504":{"name":"케이닉 루컨","from":["3211","1057"]},"2508":{"name":"운명의 재","from":["1052"]},"2510":{"name":"황혼과 새벽","from":["3057","1026","3067","1042"]},"2512":{"name":"악마사냥꾼의 화살","from":["3086","3144"]},"2517":{"name":"끝없는 갈망","from":["3133","1037","1036"]},"2522":{"name":"실체화 장비","from":["3802","1026"]},"2523":{"name":"마법광학 장치 C44","from":["1037","6670","1036"]},"2526":{"name":"속삭이는 머리띠","from":["3114","1028","3070"]},"2530":{"name":"악곡의 왕관","from":[]},"3003":{"name":"대천사의 지팡이","from":["3070","3802","3108"]},"3006":{"name":"광전사의 군화","from":["1001","1042","1042"]},"3008":{"name":"탐욕의 군화","from":["1001"]},"3009":{"name":"신속의 장화","from":["1001"]},"3020":{"name":"마법사의 신발","from":["1001"]},"3024":{"name":"얼음 방패","from":["1029","1027","2022"]},"3031":{"name":"무한의 대검","from":["1038","1037","1018"]},"3032":{"name":"윤 탈 야생화살","from":["1038","3144","1036"]},"3033":{"name":"필멸자의 운명","from":["3123","3035","1018"]},"3035":{"name":"최후의 속삭임","from":["1036","1036"]},"3036":{"name":"도미닉 경의 인사","from":["3035","6670"]},"3040":{"name":"대천사의 포옹","from":[]},"3042":{"name":"무라마나","from":[]},"3044":{"name":"탐식의 망치","from":["1028","1036"]},"3046":{"name":"유령 무희","from":["1042","3086","1042"]},"3047":{"name":"판금 장화","from":["1001","1029"]},"3050":{"name":"지크의 융합","from":["3067","1029","1033"]},"3051":{"name":"온기가 필요한 자의 도끼","from":["1036","1042","1036"]},"3053":{"name":"스테락의 도전","from":["1037","2021","1028"]},"3057":{"name":"광휘의 검","from":["2022"]},"3065":{"name":"정령의 형상","from":["3211","3067"]},"3066":{"name":"비상의 월갑","from":["1028"]},"3067":{"name":"점화석","from":["1028","2022"]},"3068":{"name":"태양불꽃 방패","from":["6660","1031","1028"]},"3070":{"name":"여신의 눈물","from":[]},"3071":{"name":"칠흑의 양날 도끼","from":["3044","3067","1037"]},"3072":{"name":"피바라기","from":["1038","1037","1053"]},"3073":{"name":"실험적 마공학판","from":["2021","1042","3044"]},"3074":{"name":"굶주린 히드라","from":["3077","1053","3133"]},"3075":{"name":"가시 갑옷","from":["3076","1031","1028"]},"3076":{"name":"덤불 조끼","from":["1029","1029"]},"3077":{"name":"티아맷","from":["1036","1036"]},"3078":{"name":"삼위일체","from":["3057","3044","3051"]},"3082":{"name":"파수꾼의 갑옷","from":["1029","1029"]},"3083":{"name":"워모그의 갑옷","from":["1011","1011","3801"]},"3084":{"name":"강철심장","from":["1011","3801","1011"]},"3085":{"name":"루난의 허리케인","from":["3086","3144"]},"3086":{"name":"열정의 검","from":["1018","1042"]},"3087":{"name":"스태틱의 단검","from":["3144","3113","1037"]},"3089":{"name":"라바돈의 죽음모자","from":["1058","1058"]},"3091":{"name":"마법사의 최후","from":["1043","1057","1043"]},"3094":{"name":"고속 연사포","from":["3086","3144"]},"3095":{"name":"폭풍갈퀴","from":["1038","1018","3144"]},"3100":{"name":"리치베인","from":["3057","3113","1026"]},"3102":{"name":"밴시의 장막","from":["1058","4632"]},"3107":{"name":"구원","from":["3108","3114"]},"3108":{"name":"악마의 마법서","from":["1052","2022"]},"3110":{"name":"얼어붙은 심장","from":["3082","3024"]},"3111":{"name":"헤르메스의 발걸음","from":["1001","1033"]},"3113":{"name":"에테르 환영","from":["1052"]},"3114":{"name":"금지된 우상","from":["1004"]},"3115":{"name":"내셔의 이빨","from":["1043","1026","3108"]},"3116":{"name":"라일라이의 수정홀","from":["1026","1011","1052"]},"3118":{"name":"악의","from":["3802","1026"]},"3119":{"name":"혹한의 손길","from":["3070","1011","3067"]},"3121":{"name":"종말의 겨울","from":[]},"3123":{"name":"처형인의 대검","from":["1036"]},"3124":{"name":"구인수의 격노검","from":["1052","1043","1037"]},"3133":{"name":"콜필드의 전투 망치","from":["1036","2022","1036"]},"3134":{"name":"톱날 단검","from":["1036","1036"]},"3135":{"name":"공허의 지팡이","from":["4630","1026"]},"3137":{"name":"무덤꽃","from":["4630","3108","3108"]},"3139":{"name":"헤르메스의 시미터","from":["3140","1037","1053"]},"3140":{"name":"수은 장식띠","from":["1033"]},"3142":{"name":"요우무의 유령검","from":["3134","6690","1036"]},"3143":{"name":"란두인의 예언","from":["3082","1011"]},"3144":{"name":"정찰병의 새총","from":["1042","1042"]},"3145":{"name":"마법공학 교류 발전기","from":["1052","1052"]},"3146":{"name":"마법공학 총검","from":["1053","3145","1052"]},"3147":{"name":"기괴한 가면","from":["1052","1028"]},"3152":{"name":"마법공학 로켓 벨트","from":["3145","3067","1028"]},"3153":{"name":"몰락한 왕의 검","from":["1053","1043","1037"]},"3155":{"name":"주문포식자","from":["1036","1033","1036"]},"3156":{"name":"맬모셔스의 아귀","from":["3155","3133"]},"3157":{"name":"존야의 모래시계","from":["1058","2420"]},"3158":{"name":"명석함의 아이오니아 장화","from":["1001","2022"]},"3161":{"name":"쇼진의 창","from":["1037","2021","1028"]},"3165":{"name":"모렐로노미콘","from":["3916","1026","3067"]},"3177":{"name":"수호자의 검","from":[]},"3211":{"name":"망령의 두건","from":["1028","1033","1006"]},"3222":{"name":"미카엘의 축복","from":["3067","3114"]},"3302":{"name":"경계","from":["3051","1043"]},"3504":{"name":"불타는 향로","from":["3113","3114"]},"3508":{"name":"정수 약탈자","from":["3057","3133","1018"]},"3748":{"name":"거대한 히드라","from":["3077","2021","1011"]},"3801":{"name":"수정 팔 보호구","from":["1028","1006"]},"3802":{"name":"사라진 양피지","from":["1052","1027","2022"]},"3803":{"name":"억겁의 카탈리스트","from":["1028","1028","1027"]},"3814":{"name":"밤의 끝자락","from":["3134","2021"]},"3916":{"name":"망각의 구","from":["1052"]},"4005":{"name":"제국의 명령","from":["1052","4642","1052"]},"4401":{"name":"대자연의 힘","from":["1057","1028","3066"]},"4628":{"name":"지평선의 초점","from":["3108","3108","1052"]},"4629":{"name":"우주의 추진력","from":["3067","3113","3108"]},"4630":{"name":"역병의 보석","from":["1052"]},"4632":{"name":"신록의 장벽","from":["1052","1033","1052"]},"4633":{"name":"균열 생성기","from":["3147","3108"]},"4642":{"name":"밴들유리 거울","from":["1004","1052","2022"]},"4645":{"name":"그림자불꽃","from":["3145","1058"]},"4646":{"name":"폭풍 쇄도","from":["3145","3113"]},"6333":{"name":"죽음의 무도","from":["2019","1037","3133"]},"6610":{"name":"갈라진 하늘","from":["2021","3133"]},"6617":{"name":"월석 재생기","from":["3067","4642"]},"6620":{"name":"헬리아의 메아리","from":["3067","4642"]},"6621":{"name":"새벽심장","from":["1026","3114","3114"]},"6631":{"name":"발걸음 분쇄기","from":["3077","3044","1042"]},"6653":{"name":"리안드리의 고통","from":["3147","2508"]},"6655":{"name":"루덴의 메아리","from":["3802","3145"]},"6657":{"name":"영겁의 지팡이","from":["1026","3803"]},"6660":{"name":"바미의 불씨","from":["1028","2022"]},"6664":{"name":"공허한 광휘","from":["6660","3211"]},"6665":{"name":"해신 작쇼","from":["1011","1031","1057"]},"6670":{"name":"절정의 화살","from":["1036","1018"]},"6672":{"name":"크라켄 학살자","from":["6690","3051","1043"]},"6675":{"name":"나보리 명멸검","from":["1042","3086","1042"]},"6676":{"name":"징수의 총","from":["1037","3134","1018"]},"6690":{"name":"꽁지깃","from":["1036"]},"6692":{"name":"월식","from":["3133","1037","1036"]},"6694":{"name":"세릴다의 원한","from":["3133","3035"]},"6695":{"name":"독사의 송곳니","from":["3134","1037"]},"6696":{"name":"원칙의 원형낫","from":["2020","3133"]},"6699":{"name":"벼락폭풍검","from":["2020","1036","1036"]},"8010":{"name":"핏빛 저주","from":["3147","3108"]},"8020":{"name":"심연의 가면","from":["3067","1057"]},"123430":{"name":"파멸의식 고서","from":["1018","3113","3108"]},"124011":{"name":"꽃피는 새벽의 검","from":["3114","1052","3067"]},"126697":{"name":"오만","from":["3134","3133"]},"223069":{"name":"공허의 불길","from":[]},"226668":{"name":"궁극의 히드라","from":[]},"228002":{"name":"우글렛의 마녀 모자","from":[]},"994403":{"name":"황금 뒤집개","from":[]}};
 const championFiles={"1":"Annie.png","2":"Olaf.png","3":"Galio.png","4":"TwistedFate.png","5":"XinZhao.png","6":"Urgot.png","7":"Leblanc.png","8":"Vladimir.png","9":"Fiddlesticks.png","10":"Kayle.png","11":"MasterYi.png","12":"Alistar.png","13":"Ryze.png","14":"Sion.png","15":"Sivir.png","16":"Soraka.png","17":"Teemo.png","18":"Tristana.png","19":"Warwick.png","20":"Nunu.png","21":"MissFortune.png","22":"Ashe.png","23":"Tryndamere.png","24":"Jax.png","25":"Morgana.png","26":"Zilean.png","27":"Singed.png","28":"Evelynn.png","29":"Twitch.png","30":"Karthus.png","31":"Chogath.png","32":"Amumu.png","33":"Rammus.png","34":"Anivia.png","35":"Shaco.png","36":"DrMundo.png","37":"Sona.png","38":"Kassadin.png","39":"Irelia.png","40":"Janna.png","41":"Gangplank.png","42":"Corki.png","43":"Karma.png","44":"Taric.png","45":"Veigar.png","48":"Trundle.png","50":"Swain.png","51":"Caitlyn.png","53":"Blitzcrank.png","54":"Malphite.png","55":"Katarina.png","56":"Nocturne.png","57":"Maokai.png","58":"Renekton.png","59":"JarvanIV.png","60":"Elise.png","61":"Orianna.png","62":"MonkeyKing.png","63":"Brand.png","64":"LeeSin.png","67":"Vayne.png","68":"Rumble.png","69":"Cassiopeia.png","72":"Skarner.png","74":"Heimerdinger.png","75":"Nasus.png","76":"Nidalee.png","77":"Udyr.png","78":"Poppy.png","79":"Gragas.png","80":"Pantheon.png","81":"Ezreal.png","82":"Mordekaiser.png","83":"Yorick.png","84":"Akali.png","85":"Kennen.png","86":"Garen.png","89":"Leona.png","90":"Malzahar.png","91":"Talon.png","92":"Riven.png","96":"KogMaw.png","98":"Shen.png","99":"Lux.png","101":"Xerath.png","102":"Shyvana.png","103":"Ahri.png","104":"Graves.png","105":"Fizz.png","106":"Volibear.png","107":"Rengar.png","110":"Varus.png","111":"Nautilus.png","112":"Viktor.png","113":"Sejuani.png","114":"Fiora.png","115":"Ziggs.png","117":"Lulu.png","119":"Draven.png","120":"Hecarim.png","121":"Khazix.png","122":"Darius.png","126":"Jayce.png","127":"Lissandra.png","131":"Diana.png","133":"Quinn.png","134":"Syndra.png","136":"AurelionSol.png","141":"Kayn.png","142":"Zoe.png","143":"Zyra.png","145":"Kaisa.png","147":"Seraphine.png","150":"Gnar.png","154":"Zac.png","157":"Yasuo.png","161":"Velkoz.png","163":"Taliyah.png","164":"Camille.png","166":"Akshan.png","200":"Belveth.png","201":"Braum.png","202":"Jhin.png","203":"Kindred.png","221":"Zeri.png","222":"Jinx.png","223":"TahmKench.png","233":"Briar.png","234":"Viego.png","235":"Senna.png","236":"Lucian.png","238":"Zed.png","240":"Kled.png","245":"Ekko.png","246":"Qiyana.png","254":"Vi.png","266":"Aatrox.png","267":"Nami.png","268":"Azir.png","350":"Yuumi.png","360":"Samira.png","412":"Thresh.png","420":"Illaoi.png","421":"RekSai.png","427":"Ivern.png","429":"Kalista.png","432":"Bard.png","497":"Rakan.png","498":"Xayah.png","516":"Ornn.png","517":"Sylas.png","518":"Neeko.png","523":"Aphelios.png","526":"Rell.png","555":"Pyke.png","711":"Vex.png","777":"Yone.png","799":"Ambessa.png","800":"Mel.png","804":"Yunara.png","805":"Locke.png","875":"Sett.png","876":"Lillia.png","887":"Gwen.png","888":"Renata.png","893":"Aurora.png","895":"Nilah.png","897":"KSante.png","901":"Smolder.png","902":"Milio.png","904":"Zaahen.png","910":"Hwei.png","950":"Naafiri.png"};
 const defaultNames=profiles.map(profile=>profile.player);
@@ -551,6 +552,17 @@ function openChampion(name,mode='guide'){
   resetPage();
   navigateTab('guide');
 }
+// Both single and batch guide collection use exactly the same verified parser.
+async function collectChampionGuide(name){
+  if(!adminUnlocked)throw Error('관리자 전용 수집입니다.');
+  const slug=championSlugs[name];if(!slug)throw Error('챔피언 주소 없음');
+  const response=await GuideRank.request(slug);
+  const parsed=GuideRank.parseSource(response.html,name,augmentAliases,augmentCatalog);
+  const data={source:parsed.source,patch:parsed.patch,champions:{[name]:parsed.rows},fetchedAt:response.fetchedAt||new Date().toISOString(),complete:parsed.complete};
+  if(!GuideRank.forChampion(data,name,allChampionData[name][0],augmentAliases,augmentCatalog).size)throw Error('일치하는 증강 없음');
+  if(!adminUnlocked)throw Error('관리자 세션 종료');
+  return {data,changed:GuideRank.remember(name,data,parsed.complete),complete:parsed.complete};
+}
 // Public guide: distinguish observed records, catalogue popularity, and editorial builds.
 function renderLicensedGuide(name,search=''){
   const root=byId('guide'), data=allChampionData[name]; if(!data)return;
@@ -572,9 +584,9 @@ function renderLicensedGuide(name,search=''){
   const controls=element('div','','controls');controls.append(filter,scope);guide.append(controls);
   const grid=element('div','','guide-rarity-grid');guide.append(grid);root.append(guide);
   let external=null,source=null,sourceState='원본 등급 확인 중…',sourceDetail='';const refreshSource=makeButton('공략 재시도',()=>loadLive(true));refreshSource.hidden=true;controls.prepend(refreshSource);
-  function draw(){grid.replaceChildren();
+  function draw(){grid.replaceChildren();controls.hidden=!external&&!adminUnlocked;grid.hidden=!external&&scope.value==='recommend';
     const ranked=external||recommendations;
-    status.textContent=external?ranked.size+'개 추천 증강'+sourceDetail:sourceState;topPanel.replaceChildren();const top=[...ranked].filter(([id,r])=>r.top).sort((a,b)=>a[1].top-b[1].top);if(top.length&&scope.value!=='local'){topPanel.append(element('h4',name+' 추천 증강 TOP '+top.length));const topList=element('div','','guide-top-list');for(const [id,r] of top){const n=augmentCatalog[id][0];if(!lookupText(n,search))continue;const row=element('div','','guide-top-row');row.append(element('span',String(r.top),'guide-top-number'),augmentChip(n,id),element('span',r.rank+'랭크','guide-rank-badge rank-'+r.rank));topList.append(row);}topPanel.append(topList);}
+    status.textContent=external?ranked.size+'개 추천 증강'+sourceDetail:sourceState;topPanel.replaceChildren();if(!external&&scope.value==='recommend')return;const top=[...ranked].filter(([id,r])=>r.top).sort((a,b)=>a[1].top-b[1].top);if(top.length&&scope.value!=='local'){topPanel.append(element('h4',name+' 추천 증강 TOP '+top.length));const topList=element('div','','guide-top-list');for(const [id,r] of top){const n=augmentCatalog[id][0];if(!lookupText(n,search))continue;const row=element('div','','guide-top-row');row.append(element('span',String(r.top),'guide-top-number'),augmentChip(n,id),element('span',r.rank+'랭크','guide-rank-badge rank-'+r.rank));topList.append(row);}topPanel.append(topList);}
     for(const [rarity,label] of [['prismatic','프리즘'],['gold','골드'],['silver','실버']]){
       const card=element('section','','guide-rarity');
       const entries=Object.entries(augmentCatalog).filter(([id,[n,r,active]])=>active&&r===rarity&&lookupText(n,search)&&(scope.value==='all'||(scope.value==='local'?tally.has(id):ranked.has(id))));
@@ -588,10 +600,17 @@ function renderLicensedGuide(name,search=''){
     }
   }
   filter.onchange=scope.onchange=draw;draw();
-  function useData(data){const found=GuideRank.forChampion(data,name,allChampionData[name][0],augmentAliases,augmentCatalog);if(found.size){external=found;source=data.source+' · 패치 '+data.patch;sourceDetail=' · 패치 '+data.patch;draw();}return found.size;}
-  async function loadLive(manual=false){if(!slug||!guide.isConnected)return;refreshSource.disabled=true;refreshSource.hidden=true;if(!external){sourceState='추천 증강 확인 중…';draw();}try{const response=await GuideRank.request(slug,manual);const parsed=GuideRank.parseSource(response.html,name,augmentAliases,augmentCatalog);const data={source:parsed.source,patch:parsed.patch,champions:{[name]:parsed.rows},fetchedAt:response.fetchedAt||new Date().toISOString()};const found=GuideRank.forChampion(data,name,allChampionData[name][0],augmentAliases,augmentCatalog);if(!found.size)throw Error('일치하는 증강 없음');const changed=GuideRank.remember(name,data,parsed.complete);if(changed&&adminUnlocked){globalThis.MayhemLocalAdmin?.saveRecords();globalThis.MayhemLocalAdmin?.scheduleGuidePublish();}if(!guide.isConnected)return;if(!external||parsed.complete||external.size<found.size){external=found;source=data.source+' · 패치 '+data.patch;sourceDetail=' · 패치 '+data.patch+(parsed.complete?'':' · 일부 순위 확인');}draw();}catch(error){if(!guide.isConnected)return;if(!external){sourceState='공략 미수집 · 관리자 동기화 또는 확장 연결 필요';draw();refreshSource.hidden=false;}}finally{if(guide.isConnected)refreshSource.disabled=false;}}
+  function useData(data){const found=GuideRank.forChampion(data,name,allChampionData[name][0],augmentAliases,augmentCatalog);if(found.size){external=found;source=data.source+' · 패치 '+data.patch;sourceDetail=' · 패치 '+data.patch+(data.complete===false?' · 일부 순위 확인':'');draw();}return found.size;}
+  async function loadLive(manual=false){
+    if(!adminUnlocked||activeMainTab!=='guide'||!slug||!guide.isConnected||globalThis.MayhemLocalAdmin?.isGuideRunning()||globalThis.MayhemLocalAdmin?.isPublishing()||batch)return;
+    guideSinglePending++;
+    refreshSource.disabled=true;refreshSource.hidden=true;if(!external){sourceState='추천 증강 확인 중…';draw();}
+    try{const result=await collectChampionGuide(name);if(result.changed&&adminUnlocked){globalThis.MayhemLocalAdmin?.saveRecords();globalThis.MayhemLocalAdmin?.scheduleGuidePublish();}if(!guide.isConnected)return;useData(GuideRank.cached(name)||result.data);}
+    catch(error){if(!guide.isConnected)return;if(!external){sourceState='공략 수집 실패 · '+String(error.message).slice(0,120);draw();refreshSource.hidden=!adminUnlocked;}}
+    finally{guideSinglePending--;if(guide.isConnected)refreshSource.disabled=false;}
+  }
   const cached=GuideRank.cached(name);if(cached)useData(cached);
-  GuideRank.load().then(data=>{if(!guide.isConnected)return;if(!external)useData(data);if(!external||GuideRank.stale(name))loadLive();}).catch(()=>{if(guide.isConnected&&!external)loadLive();});
+  GuideRank.load().then(data=>{if(!guide.isConnected)return;if(!external)useData(data);if(adminUnlocked&&activeMainTab==='guide'&&(!external||GuideRank.stale(name)))loadLive();else if(!external){sourceState='아직 공개된 추천 증강이 없습니다. 수집·게시 완료 후 자동 표시됩니다.';draw();}}).catch(()=>{if(guide.isConnected&&!external){sourceState='공개 공략 확인 중 · 아직 게시되지 않았습니다.';draw();}});
   const matches=builds.filter(([,a,t])=>!search||a.some(n=>lookupText(n,search))||t.some(n=>lookupText(comboTypes[n]||n,search)));
   const combo=panel('공개 조합 사례 · '+matches.length+'개','ARAM Mayhem 제보 기반이며 승률 순위나 확정 추천이 아닙니다.');
   if(matches.length){const list=element('div','','licensed-grid');for(const row of matches)list.append(licensedCard(row,local));combo.append(list);}else combo.append(element('p',builds.length?'검색 조건에 맞는 조합 없음':'내장 공개 조합 없음 · 증바GG 원본 공략에서 확인하세요.'));
@@ -1023,6 +1042,7 @@ function render(){
   byId('next-page').disabled=currentPage===totalPages;
   byId('page-count').textContent=currentPage+' / '+totalPages+' 페이지';
   if(matchView){
+    globalThis.MayhemInsights?.account(playerRecords,player);
     MayhemMatchList.render(results.slice(offset,offset+pageSize),offset,{
       element,gameIcon,augmentIcon,augmentChip,
       championNames:new Map(Object.entries(championIds).map(([name,id])=>[String(id),name]))
@@ -1096,6 +1116,15 @@ function openTraining(name){
     byId('explore-heading').focus({preventScroll:true});
     section.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
   });
+}
+function openExactMatch(name,id){
+  openTraining(name);
+  const sorted=games.filter(g=>g.player===name).sort((a,b)=>Number(b.id)-Number(a.id));
+  const index=sorted.findIndex(g=>String(g.id)===String(id));
+  if(index<0)return;
+  currentPage=Math.floor(index/pageSize)+1;
+  MayhemMatchList.openMatch(name,id);render();
+  requestAnimationFrame(()=>MayhemMatchList.focusMatch(name,id));
 }
 function resetPage(){
   currentPage=1;
@@ -1316,9 +1345,9 @@ function renderHome(){
   const measured=ranked.filter(x=>x.p.records.length>=10),all=profiles.flatMap(p=>p.records),fmt=w=>w==null?'—':w.toFixed(1)+'t';
   const stats=byId('home-stats');stats.replaceChildren();
   for(const [label,value] of [['등록 원판',profiles.length+'장'],['최중량',fmt(measured[0]?.w)],['평균 중량',fmt(measured.length?measured.reduce((n,x)=>n+x.w,0)/measured.length:null)]]){const card=element('div','','home-stat');card.append(element('small',label),element('strong',value));stats.append(card);}
-  const root=byId('home-ranks');root.replaceChildren();ranked.forEach(({p,w},i)=>{const row=element('button','','home-rank');row.type='button';row.append(element('span',p.records.length>=10?String(i+1):'—','home-rank-num'),GymPlates.image(p.records.length>=10?w:null,'home-plate'),element('span',p.player,'home-name'),element('strong',p.records.length>=10?fmt(w):'측정 대기','home-weight'));row.onclick=()=>openTraining(p.player);root.append(row);});
+  const root=byId('home-ranks');root.replaceChildren();ranked.forEach(({p,w},i)=>{const row=element('button','','home-rank');row.type='button';row.append(element('span',p.records.length>=10?String(i+1):'—','home-rank-num'),GymPlates.image(p.records.length>=10?w:null,'home-plate'),element('span',p.player,'home-name'),element('strong',p.records.length>=10?fmt(w):'측정 대기','home-weight'));row.onclick=()=>openTraining(p.player);const form=element('span','','home-form');const recent=trainingOrder(p.records).slice(0,10);form.setAttribute('aria-label','최근 '+recent.length+'경기, 최신순: '+recent.map(g=>g.win?'승':'패').join(' '));recent.forEach(g=>{const mark=element('span',g.win?'승':'패',g.win?'form-win':'form-loss');form.append(mark);});row.append(form);root.append(row);});
   if(!ranked.length)root.append(element('p','등록 원판이 없습니다.'));
-  const recent=byId('home-recent');recent.replaceChildren();const seen=new Set();for(const g of trainingOrder(games)){if(seen.has(g.id))continue;seen.add(g.id);const row=element('button','','home-match '+(g.win?'home-win':'home-loss'));row.type='button';row.append(element('strong',g.win?'승리':'패배','home-result'));const icon=gameIcon('c'+g.championId);if(icon)row.append(icon);const names=element('span','','home-match-copy');names.append(element('strong',g.champion),element('small',g.player));row.append(names,element('span','전적 ›','home-go'));row.onclick=()=>openTraining(g.player);recent.append(row);if(seen.size===6)break;}
+  const recent=byId('home-recent');recent.replaceChildren();const seen=new Set();for(const g of trainingOrder(games)){if(seen.has(g.id))continue;seen.add(g.id);const row=element('button','','home-match '+(g.win?'home-win':'home-loss'));row.type='button';row.append(element('strong',g.win?'승리':'패배','home-result'));const icon=gameIcon('c'+g.championId);if(icon)row.append(icon);const names=element('span','','home-match-copy');names.append(element('strong',g.champion),element('small',g.player));row.append(names,element('span','상세 ›','home-go'));row.onclick=()=>openExactMatch(g.player,g.id);recent.append(row);if(seen.size===6)break;}
   if(!seen.size)recent.append(element('p','최근 경기 기록이 없습니다.'));
   const sel=byId('record-account');sel.replaceChildren(new Option('전체 원판',''),...ranked.map(x=>new Option(x.p.player,x.p.player)));sel.value=player;
   const adminSel=byId('admin-account-select'),prior=adminSel.value;adminSel.replaceChildren(new Option('원판 선택',''),...ranked.map(x=>new Option(x.p.player,x.p.player)));adminSel.value=names.includes(prior)?prior:player;
@@ -1326,6 +1355,8 @@ function renderHome(){
 function renderOverview(){
   renderAccountRanking();
   renderHome();
+  globalThis.MayhemRefine?.update();
+  globalThis.MayhemInsights?.home();
   for(const p of profiles)GymRPG.update(p.player,p.records);
   GymRPGUI.render(profiles);
 byId('overview').replaceChildren();
@@ -1449,7 +1480,7 @@ let refreshTimer;
 let activeStatus=refreshStatus;
 let batch=null;
 let refreshReady=false;
-const supportedExtensions=new Set(['1.4.8']);
+const supportedExtensions=new Set(['1.4.9']);
 const probeId=globalThis.crypto?.randomUUID?.()||String(Date.now())+'-probe';
 let extensionVerified=false;
 let connectedExtension='';
@@ -1458,10 +1489,10 @@ window.addEventListener('message',event=>{
   if(!supportedExtensions.has(event.data.version))return;
   extensionVerified=true;connectedExtension=event.data.version;
   if(!adminUnlocked)return;
-  byId('extension-status').textContent='웹 1.8.0 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+  byId('extension-status').textContent='웹 1.8.3 · 연결된 확장 프로그램 '+event.data.version+' ✓';
 });
 window.postMessage({type:'mayhem-refresh-probe',id:probeId},location.origin==='null'?'*':location.origin);
-setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.8.0 · 확장 프로그램 1.4.8 미확인 (설치/새로고침 필요)';},2500);
+setTimeout(()=>{if(adminUnlocked&&!extensionVerified)byId('extension-status').textContent='웹 1.8.3 · 확장 프로그램 1.4.9 미확인 (설치/새로고침 필요)';},2500);
 function finishRefresh(message){
   clearTimeout(refreshTimer);
   requestId='';
@@ -1536,8 +1567,8 @@ function advanceRefresh(){
   batch.partial=false;
   batch.accountNew=0;
   activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · 확장 프로그램 연결 중…';
-  refreshTimer=setTimeout(()=>{batch.errors.push(target+' (확장 1.4.8 응답 없음 · 구버전 제거 후 설치 및 새로고침 필요)' );nextRefresh();},15000);
-  window.postMessage({type:'mayhem-refresh-request-v148',id:requestId,players:[target],knownDetailIds:[...MayhemMatch.index(profiles).byId].filter(([,d])=>MayhemMatch.full(d)).map(([id])=>id)},location.origin==='null'?'*':location.origin);
+  refreshTimer=setTimeout(()=>{batch.errors.push(target+' (확장 1.4.9 응답 없음 · 구버전 제거 후 설치 및 새로고침 필요)' );nextRefresh();},15000);
+  window.postMessage({type:'mayhem-refresh-request-v149',id:requestId,players:[target],knownDetailIds:[...MayhemMatch.index(profiles).byId].filter(([,d])=>MayhemMatch.full(d)).map(([id])=>id)},location.origin==='null'?'*':location.origin);
 }
 function nextRefresh(){
   clearTimeout(refreshTimer);
@@ -1548,7 +1579,7 @@ function nextRefresh(){
 }
 function startRefresh(players,status=refreshStatus){
   if(!adminUnlocked)return;
-  if(batch||globalThis.MayhemLocalAdmin?.isPublishing()){status.textContent='전적 갱신 또는 공개 게시 중입니다. 완료 후 다시 눌러주세요.';return;}
+  if(batch||guideSinglePending||globalThis.MayhemLocalAdmin?.isPublishing()||globalThis.MayhemLocalAdmin?.isGuideRunning()){status.textContent='전적 갱신 또는 공개 게시 중입니다. 완료 후 다시 눌러주세요.';return;}
   const clean=[...new Map(players.filter(name=>typeof name==='string'&&/^.{1,40}#[\p{L}\p{N}]{3,5}$/u.test(name)).map(name=>[accountIdentity(name),name])).values()];
   if(!clean.length){status.textContent='유효한 Riot ID가 없습니다.';return;}
   activeStatus=status;
@@ -1567,7 +1598,7 @@ window.addEventListener('message',event=>{
   if(event.data.type==='mayhem-refresh-ready'){
     if(refreshReady)return;
     refreshReady=true;extensionVerified=true;connectedExtension=event.data.version;
-    byId('extension-status').textContent='웹 1.8.0 · 연결된 확장 프로그램 '+event.data.version+' ✓';
+    byId('extension-status').textContent='웹 1.8.3 · 연결된 확장 프로그램 '+event.data.version+' ✓';
     clearTimeout(refreshTimer);
     activeStatus.textContent='['+(batch.index+1)+'/'+batch.players.length+'] '+target+' · PlayARAM.gg에서 갱신 및 조회 중…'+(event.data.version?' (v'+event.data.version+')':'');
     refreshTimer=setTimeout(()=>{if(batch.partial){batch.ok++;batch.warnings.push(target+' 우선 반영 유지 · 추가 수집 시간 초과');}else batch.errors.push(target+' (갱신 시간 초과)');nextRefresh();},480000);
@@ -1608,14 +1639,14 @@ window.addEventListener('message',event=>{
 
 byId('import-records').onchange=async event=>{
   if(!adminUnlocked)return;
-  const status=byId('admin-file-status');if(batch||globalThis.MayhemLocalAdmin?.isPublishing()){status.textContent='갱신/공개 게시 완료 후 가져오세요.';event.target.value='';return;}
+  const status=byId('admin-file-status');if(batch||guideSinglePending||globalThis.MayhemLocalAdmin?.isPublishing()||globalThis.MayhemLocalAdmin?.isGuideRunning()){status.textContent='갱신/공개 게시 완료 후 가져오세요.';event.target.value='';return;}
   const file=event.target.files?.[0];if(!file)return;
   try{if(file.size>20000000)throw Error('파일 크기 제한');const raw=JSON.parse(await file.text());if(!adminUnlocked)return;applySnapshot(raw,true);const saved=globalThis.MayhemLocalAdmin?.saveRecords()===true;status.textContent='가져오기 완료 · '+profiles.length+'장 원판 / '+games.length+'경기'+(saved?' · 브라우저 저장 완료 · 공개 게시 별도':' · 저장 실패 (현재 탭만 반영)');}
   catch(e){status.textContent='가져오기 실패: '+e.message;}finally{event.target.value='';}
 };
 byId('export-records').onclick=()=>{
   if(!adminUnlocked)return;
-  const status=byId('admin-file-status');if(batch||globalThis.MayhemLocalAdmin?.isPublishing()){status.textContent='갱신/공개 게시 완료 후 내보내세요.';return;}
+  const status=byId('admin-file-status');if(batch||guideSinglePending||globalThis.MayhemLocalAdmin?.isPublishing()||globalThis.MayhemLocalAdmin?.isGuideRunning()){status.textContent='갱신/공개 게시 완료 후 내보내세요.';return;}
   const data={schema:2,rpg:GymRPG.dump(),guides:GuideRank.dump(),date:new Intl.DateTimeFormat('ko-KR',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Seoul'}).format(new Date()),profiles};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=element('a');a.href=url;a.download='records.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='records.json 다운로드 요청 완료. GitHub에 업로드하세요.';
 };

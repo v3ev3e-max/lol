@@ -108,5 +108,7 @@ globalThis.MayhemMatchList=(()=>{
     root.replaceChildren(frag);controls();
     if(active){const target=[...root.querySelectorAll('.ml-toggle')].find(b=>b.dataset.matchKey===active);target?.focus({preventScroll:true});}
   }
-  return {render,totals,setAll};
+  function openMatch(name,id){expanded.add(name+'|'+id);}
+  function focusMatch(name,id){const button=[...byId('match-list').querySelectorAll('.ml-toggle')].find(b=>b.dataset.matchKey===name+'|'+id);if(button){button.focus({preventScroll:true});button.closest('.ml-card').scrollIntoView({block:'start',behavior:'auto'});}}
+  return {render,totals,setAll,openMatch,focusMatch};
 })();

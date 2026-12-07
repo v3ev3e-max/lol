@@ -16,8 +16,8 @@
  };
  $('notice-new-board').onclick=()=>{if(!adminUnlocked)return;if(!confirm('기존 공지가 없는 새 게시판을 시작할까요? 기존 공개 파일을 덮어쓰지 않도록 주의하세요.'))return;draft=[];ready=true;clear();show();status('새 게시판 준비 완료');};
  $('notice-form').onsubmit=e=>{e.preventDefault();if(!allowed())return;const title=$('notice-title').value.trim(),body=$('notice-body').value.trim();if(!title||!body){status('제목과 내용을 입력하세요.');return;}const old=draft.find(r=>r.id===editing);if(!old&&draft.length>=1000){status('최대 1000건입니다.');return;}const row={id:old?.id||('notice-'+Date.now()+'-'+Math.random().toString(36).slice(2)),date:old?.date||today(),title,body,category:$('notice-category').value,pinned:$('notice-pin').checked};
- if(old)draft=draft.map(r=>r.id===editing?row:r);else draft.unshift(row);clear();show();status('저장 완료 · 전체 공개용 공지 파일은 공지 저장 버튼으로 다운로드하세요.');};
+ if(old)draft=draft.map(r=>r.id===editing?row:r);else draft.unshift(row);clear();show();status('저장 완료 · 공개 자동 게시를 요청했습니다.');};
  $('notice-cancel').onclick=()=>{if(allowed())clear();};
- $('notice-delete').onclick=()=>{if(!allowed()||!editing)return;if(!confirm('선택한 공지를 삭제할까요?'))return;draft=draft.filter(r=>r.id!==editing);clear();show();status('삭제 완료 · 전체 공개용 공지 파일을 저장해 업로드하세요.');};
+ $('notice-delete').onclick=()=>{if(!allowed()||!editing)return;if(!confirm('선택한 공지를 삭제할까요?'))return;draft=draft.filter(r=>r.id!==editing);clear();show();status('삭제 완료 · 공개 자동 게시를 요청했습니다.');};
  $('notice-export').onclick=()=>{if(!allowed()){status('최신 notices.json을 먼저 불러오세요.');return;}const url=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:'application/json'}));const a= document.createElement('a');a.href=url;a.download='notices.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status('내보내기 완료 · GitHub의 notices.json을 교체하세요.');};
 })();
